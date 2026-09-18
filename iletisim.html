@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İletişim | Eltaş Mağazaları</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="container nav-wrapper">
+            <a href="index.html" class="logo"><img src="images/logo.png" alt="Eltaş Mağazaları" class="logo-img"></a>
+            <div class="menu-toggle" id="mobile-menu">
+                <span></span><span></span><span></span>
+            </div>
+            <nav>
+                <ul id="nav-list">
+                    <li><a href="index.html">Anasayfa</a></li>
+                    <li><a href="hakkimizda.html">Hakkımızda</a></li>
+                    <li><a href="index.html#subelerimiz">Şubelerimiz</a></li>
+                    <li><a href="kilavuzlar.html">Kılavuzlar</a></li>
+                    <li><a href="blog.html">Blog</a></li>
+                    <li><a href="iletisim.html">İletişim</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="page-header reveal">
+        <div class="container">
+            <h1>Bize Ulaşın</h1>
+            <p>Aklınıza takılan tüm sorular için buradayız.</p>
+        </div>
+    </div>
+
+    <section class="quote-section" style="min-height: 40vh;">
+        <div class="container reveal">
+            <div class="quote-wrapper">
+                <div class="quote-text">
+                    <p>Merkez, Bozüyük, Osmaneli, Gölpazarı ve Söğüt mağazalarımızdaki ürünler, teslimat bölgeleri, stok durumu veya teknik servis hakkında sorularınız için formu doldurun, uzman ekibimiz hemen dönüş yapsın.</p>
+                </div>
+                <form class="quote-form" id="quoteForm" novalidate>
+                    <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" style="display:none;" aria-hidden="true">
+                    <div class="form-group">
+                        <label for="fullname">Adınız Soyadınız *</label>
+                        <input type="text" id="fullname" name="fullname" placeholder="Tam adınız" required aria-required="true">
+                        <span class="error-message"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">Telefon Numaranız *</label>
+                        <input type="tel" id="phone" name="phone" placeholder="0(5XX) XXX XX XX" required aria-required="true">
+                        <span class="error-message"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="message">Mesajınız / Sorunuz *</label>
+                        <textarea id="message" name="message" rows="4" placeholder="Mesajınızı yazınız..." required aria-required="true"></textarea>
+                        <span class="error-message"></span>
+                    </div>
+                    <button type="submit" class="btn btn-full">Mesaj Gönder</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <section class="locations-section" style="padding: 60px 0; background-color: var(--bg-light);">
+        <div class="container reveal">
+            <h2 class="section-title">Şubelerimiz ve Konumlar</h2>
+            <div class="locations-grid">
+                <div class="location-card">
+                    <h4>Merkez Şube</h4>
+                    <p>Gazipaşa, Dağıstanlı Sk. No:4, 11100 Bilecik Merkez/Bilecik</p>
+                    <div class="map-container">
+                        <iframe src="https://maps.google.com/maps?q=Gazipaşa,%20Dağıstanlı%20Sk.%20No:4,%20Bilecik&t=&z=15&ie=UTF8&iwloc=&output=embed" width="100%" height="200" style="border:0; border-radius: 8px;" allowfullscreen="" loading="lazy"></iframe>
+                    </div>
+                    <details class="branch-details">
+                        <summary>Çalışma Saatleri</summary>
+                        <div class="branch-details-content">
+                            <table class="branch-hours">
+                                <tr><td>Pazartesi - Cumartesi</td><td>09:00 - 19:00</td></tr>
+                                <tr><td>Pazar</td><td>12:00 - 18:00</td></tr>
+                            </table>
+                        </div>
+                    </details>
+                    <a class="branch-page-link" href="sube-merkez.html">Şube sayfasına git →</a>
+                </div>
+                <div class="location-card">
+                    <h4>Bozüyük Şubesi</h4>
+                    <p>Yeni, İsmet İnönü Cd. 52/A, 11300 Bozüyük/Bilecik</p>
+                    <div class="map-container">
+                        <iframe src="https://maps.google.com/maps?q=Yeni,%20İsmet%20İnönü%20Cd.%2052/A,%20Bozüyük&t=&z=15&ie=UTF8&iwloc=&output=embed" width="100%" height="200" style="border:0; border-radius: 8px;" allowfullscreen="" loading="lazy"></iframe>
+                    </div>
+                    <details class="branch-details">
+                        <summary>Çalışma Saatleri</summary>
+                        <div class="branch-details-content">
+                            <table class="branch-hours">
+                                <tr><td>Pazartesi - Cumartesi</td><td>09:00 - 19:00</td></tr>
+                                <tr><td>Pazar</td><td>Kapalı</td></tr>
+                            </table>
+                        </div>
+                    </details>
+                    <a class="branch-page-link" href="sube-bozuyuk.html">Şube sayfasına git →</a>
+                </div>
+                <div class="location-card">
+                    <h4>Osmaneli Şubesi</h4>
+                    <p>Camikebir, Dr. Yunus Söylet Caddesi, 11500 Osmaneli/Bilecik</p>
+                    <div class="map-container">
+                        <iframe src="https://maps.google.com/maps?q=Camikebir,%20Dr.%20Yunus%20Söylet%20Caddesi,%20Osmaneli&t=&z=15&ie=UTF8&iwloc=&output=embed" width="100%" height="200" style="border:0; border-radius: 8px;" allowfullscreen="" loading="lazy"></iframe>
+                    </div>
+                    <details class="branch-details">
+                        <summary>Çalışma Saatleri</summary>
+                        <div class="branch-details-content">
+                            <table class="branch-hours">
+                                <tr><td>Pazartesi - Cumartesi</td><td>09:00 - 18:30</td></tr>
+                                <tr><td>Pazar</td><td>Kapalı</td></tr>
+                            </table>
+                        </div>
+                    </details>
+                    <a class="branch-page-link" href="sube-osmaneli.html">Şube sayfasına git →</a>
+                </div>
+                <div class="location-card">
+                    <h4>Gölpazarı Şubesi</h4>
+                    <p>Orta, Maraşal Fevzi Çakmak Cd. No:15, 11700 Gölpazarı/Bilecik</p>
+                    <div class="map-container">
+                        <iframe src="https://maps.google.com/maps?q=Orta,%20Maraşal%20Fevzi%20Çakmak%20Cd.%20No:15,%20Gölpazarı&t=&z=15&ie=UTF8&iwloc=&output=embed" width="100%" height="200" style="border:0; border-radius: 8px;" allowfullscreen="" loading="lazy"></iframe>
+                    </div>
+                    <details class="branch-details">
+                        <summary>Çalışma Saatleri</summary>
+                        <div class="branch-details-content">
+                            <table class="branch-hours">
+                                <tr><td>Pazartesi - Cumartesi</td><td>09:00 - 18:00</td></tr>
+                                <tr><td>Pazar</td><td>Kapalı</td></tr>
+                            </table>
+                        </div>
+                    </details>
+                    <a class="branch-page-link" href="sube-golpazari.html">Şube sayfasına git →</a>
+                </div>
+                <div class="location-card">
+                    <h4>Söğüt Şubesi</h4>
+                    <p>Kayhan, Ertuğrul Gazi Cd. No:25, 11600 Söğüt/Bilecik</p>
+                    <div class="map-container">
+                        <iframe src="https://maps.google.com/maps?q=Kayhan,%20Ertuğrul%20Gazi%20Cd.%20No:25,%20Söğüt&t=&z=15&ie=UTF8&iwloc=&output=embed" width="100%" height="200" style="border:0; border-radius: 8px;" allowfullscreen="" loading="lazy"></iframe>
+                    </div>
+                    <details class="branch-details">
+                        <summary>Çalışma Saatleri</summary>
+                        <div class="branch-details-content">
+                            <table class="branch-hours">
+                                <tr><td>Pazartesi - Cumartesi</td><td>09:00 - 19:00</td></tr>
+                                <tr><td>Pazar</td><td>Kapalı</td></tr>
+                            </table>
+                        </div>
+                    </details>
+                    <a class="branch-page-link" href="sube-sogut.html">Şube sayfasına git →</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="sss" class="faq-section">
+        <div class="container reveal">
+            <h2 class="section-title">Sıkça Sorulan Sorular</h2>
+            <div class="faq-list">
+                <details class="faq-item">
+                    <summary>Ürünlerin kurulumu ücretli mi?</summary>
+                    <div class="faq-answer"><p>Buzdolabı, çamaşır makinesi, bulaşık makinesi gibi ürünlerimizde standart kurulum tüm şubelerimizde ücretsiz olarak yapılır. Kurulum, teslimatla aynı gün içinde planlanır.</p></div>
+                </details>
+                <details class="faq-item">
+                    <summary>Garanti süresi ne kadar?</summary>
+                    <div class="faq-answer"><p>Tüm ürünlerimiz, ilgili markanın resmi distribütör garantisi kapsamındadır. Garanti süresi ürün kategorisine göre değişiklik gösterebilir; satış anında garanti belgeniz size teslim edilir.</p></div>
+                </details>
+                <details class="faq-item">
+                    <summary>Teslimat ne kadar sürede yapılır?</summary>
+                    <div class="faq-answer"><p>Stokta bulunan ürünlerde teslimat genellikle aynı gün veya bir sonraki iş günü içinde tamamlanır. Yoğun dönemlerde güncel teslimat süresi için şubenizle iletişime geçebilirsiniz.</p></div>
+                </details>
+                <details class="faq-item">
+                    <summary>Servis randevusu nasıl alınır?</summary>
+                    <div class="faq-answer"><p>Servis randevusu için size en yakın şubemizi telefonla arayabilir veya bu sayfadaki iletişim formunu doldurarak talebinizi iletebilirsiniz. Ekibimiz sizinle iletişime geçerek uygun bir randevu tarihi belirler.</p></div>
+                </details>
+                <details class="faq-item">
+                    <summary>Senetli satış / taksit seçenekleri var mı?</summary>
+                    <div class="faq-answer"><p>Evet, kredi kartı limitlerinize takılmadan elden taksitli senetli satış imkanımız bulunmaktadır. Detaylı bilgi için şubelerimizi ziyaret edebilirsiniz.</p></div>
+                </details>
+                <details class="faq-item">
+                    <summary>Arızalı ürün değişimi nasıl yapılır?</summary>
+                    <div class="faq-answer"><p>Garanti kapsamındaki arızalarda öncelikle yetkili servis değerlendirmesi yapılır. Değişim gerektiren durumlar, marka garanti şartları çerçevesinde şubemiz aracılığıyla yürütülür.</p></div>
+                </details>
+                <details class="faq-item">
+                    <summary>Hangi bölgelere teslimat yapılıyor?</summary>
+                    <div class="faq-answer"><p>Bilecik Merkez, Bozüyük, Osmaneli, Gölpazarı, Söğüt ve çevre ilçelere düzenli teslimat hizmeti sunuyoruz.</p></div>
+                </details>
+                <details class="faq-item">
+                    <summary>Yeni ürün montajı sırasında eski ürünüm ne olacak?</summary>
+                    <div class="faq-answer"><p>Talep etmeniz halinde teslimat ve montaj ekibimiz, kurulumla birlikte eski ürününüzün evinizden alınması konusunda da bilgi verir. Detaylar şubeden şubeye farklılık gösterebilir.</p></div>
+                </details>
+                <details class="faq-item">
+                    <summary>Şubeler arası ürün transferi mümkün mü?</summary>
+                    <div class="faq-answer"><p>Bir şubemizde bulunmayan bir ürünü başka bir şubemizden temin etmemiz mümkün olabilir. Stok durumu için bize ulaşarak bilgi alabilirsiniz.</p></div>
+                </details>
+                <details class="faq-item">
+                    <summary>Fatura veya garanti belgemi kaybettim, ne yapmalıyım?</summary>
+                    <div class="faq-answer"><p>Satın alma bilgilerinizle (ad soyad, tarih, ürün bilgisi) şubemize başvurduğunuzda, kayıtlarımızdan fatura ve garanti belgenizin bir kopyasını tekrar düzenleyebiliriz.</p></div>
+                </details>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-col">
+                    <h4>Eltaş Mağazaları</h4>
+                    <p>Beyaz eşyadan züccaciyeye, ev tekstilinden teknolojiye Bilecik'in güvenilir mağazası.</p>
+                    <div class="social-icons" style="margin-top: 15px;">
+                        <a href="https://www.instagram.com/eltas_magazalari" target="_blank" rel="noopener" title="Instagram" aria-label="Instagram sayfamızı ziyaret edin">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                        </a>
+                        <a href="https://facebook.com" title="Facebook" aria-label="Facebook sayfamızı ziyaret edin">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="footer-col">
+                    <h4>İletişim & Şubelerimiz</h4>
+                    <p><strong>Şubeler:</strong> Merkez, Bozüyük, Osmaneli, Gölpazarı, Söğüt</p>
+                    <p><strong>Merkez Ofis:</strong> Gazipaşa, Dağıstanlı Sk. No:4, 11100 Bilecik Merkez</p>
+                    <p><strong>Tel:</strong> <a href="tel:+905462282345">+90 (546) 228 23 45</a></p>
+                    <p><strong>E-posta:</strong> <a href="mailto:info@eltasmagazalari.com.tr">info@eltasmagazalari.com.tr</a></p>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Hızlı Bağlantılar</h4>
+                    <ul style="list-style: none; padding: 0;">
+                        <li><a href="hakkimizda.html">Hakkımızda</a></li>
+                        <li><a href="kilavuzlar.html">Kullanım Kılavuzları</a></li>
+                        <li><a href="blog.html">Blog</a></li>
+                        <li><a href="iletisim.html#sss">Sıkça Sorulan Sorular</a></li>
+                        <li><a href="iletisim.html">İletişim</a></li>
+                        <li><a href="gizlilik.html">Gizlilik Politikası</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2026 Eltaş Mağazaları. Tüm hakları saklıdır. | <a href="sitemap.xml">Sitemap</a></p>
+            </div>
+        </div>
+    </footer>
+    <script src="script.js"></script>
+</body>
+</html>

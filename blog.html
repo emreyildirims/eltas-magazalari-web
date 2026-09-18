@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Beyaz eşya seçimi, enerji sınıfı, bakım önerileri ve çeyiz rehberi gibi konularda Eltaş Mağazaları'ndan bilgilendirici blog yazıları.">
+    <title>Blog | Eltaş Mağazaları</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="container nav-wrapper">
+            <a href="index.html" class="logo"><img src="images/logo.png" alt="Eltaş Mağazaları" class="logo-img"></a>
+            <div class="menu-toggle" id="mobile-menu">
+                <span></span><span></span><span></span>
+            </div>
+            <nav>
+                <ul id="nav-list">
+                    <li><a href="index.html">Anasayfa</a></li>
+                    <li><a href="hakkimizda.html">Hakkımızda</a></li>
+                    <li><a href="index.html#subelerimiz">Şubelerimiz</a></li>
+                    <li><a href="kilavuzlar.html">Kılavuzlar</a></li>
+                    <li><a href="blog.html">Blog</a></li>
+                    <li><a href="iletisim.html">İletişim</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="page-header reveal">
+        <div class="container">
+            <h1>Blog & Bilgilendirme</h1>
+            <p>Beyaz eşya seçiminden bakıma, çeyiz rehberinden mevsimsel ipuçlarına kadar faydalı içerikler.</p>
+        </div>
+    </div>
+
+    <section class="blog-section" style="min-height: 40vh; padding: 20px 0 40px;">
+        <div class="container reveal">
+            <div class="category-filters" id="blog-filters"></div>
+            <div class="blog-grid" id="blog-container"></div>
+        </div>
+    </section>
+
+    <section class="info-section">
+        <div class="container reveal">
+            <h2 class="section-title">Müşterilerimiz Ne Diyor?</h2>
+            <p class="blog-testimonials-note">Bu yazılarda bahsettiğimiz ürün ve hizmetlerle ilgili müşteri deneyimleri.</p>
+            <div class="testimonial-slider" aria-label="Müşteri yorumları">
+                <div class="testimonial-track">
+                    <div class="info-card testimonial-card">
+                        <div class="stars">★★★★★</div>
+                        <p>"Buzdolabı bozulunca acil yeni bir tane almamız gerekti. Aynı gün içinde getirip kurdular. Bilecik'te esnaflık gerçekten böyle olur."</p>
+                        <h4>Mehmet Y. <span class="city">- Merkez</span></h4>
+                    </div>
+                    <div class="info-card testimonial-card">
+                        <div class="stars">★★★★★</div>
+                        <p>"Mağazada acele ettirmeden anlattılar. Aldığımız çamaşır makinesi zamanında geldi, kurulum ekibi temiz çalıştı."</p>
+                        <h4>Hasan K. <span class="city">- Merkez</span></h4>
+                    </div>
+                    <div class="info-card testimonial-card">
+                        <div class="stars">★★★★★</div>
+                        <p>"Bozüyük'teki evimiz için tüm çeyiz paketini Eltaş'tan aldık. Hem marka çeşitliliği çok iyi hem de teslimat çok hızlıydı."</p>
+                        <h4>Ayşe T. <span class="city">- Bozüyük</span></h4>
+                    </div>
+                    <div class="info-card testimonial-card">
+                        <div class="stars">★★★★★</div>
+                        <p>"Periyodik bakım için aradığımızda hızlıca randevu verdiler, klima bakımı sorunsuz tamamlandı."</p>
+                        <h4>Elif K. <span class="city">- Osmaneli</span></h4>
+                    </div>
+                    <div class="info-card testimonial-card" aria-hidden="true">
+                        <div class="stars">★★★★★</div>
+                        <p>"Buzdolabı bozulunca acil yeni bir tane almamız gerekti. Aynı gün içinde getirip kurdular. Bilecik'te esnaflık gerçekten böyle olur."</p>
+                        <h4>Mehmet Y. <span class="city">- Merkez</span></h4>
+                    </div>
+                    <div class="info-card testimonial-card" aria-hidden="true">
+                        <div class="stars">★★★★★</div>
+                        <p>"Mağazada acele ettirmeden anlattılar. Aldığımız çamaşır makinesi zamanında geldi, kurulum ekibi temiz çalıştı."</p>
+                        <h4>Hasan K. <span class="city">- Merkez</span></h4>
+                    </div>
+                    <div class="info-card testimonial-card" aria-hidden="true">
+                        <div class="stars">★★★★★</div>
+                        <p>"Bozüyük'teki evimiz için tüm çeyiz paketini Eltaş'tan aldık. Hem marka çeşitliliği çok iyi hem de teslimat çok hızlıydı."</p>
+                        <h4>Ayşe T. <span class="city">- Bozüyük</span></h4>
+                    </div>
+                    <div class="info-card testimonial-card" aria-hidden="true">
+                        <div class="stars">★★★★★</div>
+                        <p>"Periyodik bakım için aradığımızda hızlıca randevu verdiler, klima bakımı sorunsuz tamamlandı."</p>
+                        <h4>Elif K. <span class="city">- Osmaneli</span></h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="newsletter-section">
+        <div class="container reveal">
+            <div class="newsletter-box">
+                <h2>Yeni Yazılardan Haberdar Olun</h2>
+                <p>Yeni blog yazılarımızdan ve bilgilendirmelerimizden haberdar olmak için e-posta adresinizi bırakın.</p>
+                <form id="newsletterForm" class="newsletter-form" novalidate>
+                    <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" style="display:none;" aria-hidden="true">
+                    <label for="newsletter-email" class="sr-only">E-posta adresiniz</label>
+                    <input type="email" id="newsletter-email" name="email" placeholder="E-posta adresiniz" required aria-required="true">
+                    <button type="submit" class="btn">Abone Ol</button>
+                </form>
+                <p class="newsletter-note">E-posta adresiniz yalnızca bilgilendirme amacıyla kullanılır, üçüncü kişilerle paylaşılmaz.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-col">
+                    <h4>Eltaş Mağazaları</h4>
+                    <p>Beyaz eşyadan züccaciyeye, ev tekstilinden teknolojiye Bilecik'in güvenilir mağazası.</p>
+                    <div class="social-icons" style="margin-top: 15px;">
+                        <a href="https://www.instagram.com/eltas_magazalari" target="_blank" rel="noopener" title="Instagram" aria-label="Instagram sayfamızı ziyaret edin">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                        </a>
+                        <a href="https://facebook.com" title="Facebook" aria-label="Facebook sayfamızı ziyaret edin">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="footer-col">
+                    <h4>İletişim & Şubelerimiz</h4>
+                    <p><strong>Şubeler:</strong> Merkez, Bozüyük, Osmaneli, Gölpazarı, Söğüt</p>
+                    <p><strong>Merkez Ofis:</strong> Gazipaşa, Dağıstanlı Sk. No:4, 11100 Bilecik Merkez</p>
+                    <p><strong>Tel:</strong> <a href="tel:+905462282345">+90 (546) 228 23 45</a></p>
+                    <p><strong>E-posta:</strong> <a href="mailto:info@eltasmagazalari.com.tr">info@eltasmagazalari.com.tr</a></p>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Hızlı Bağlantılar</h4>
+                    <ul style="list-style: none; padding: 0;">
+                        <li><a href="hakkimizda.html">Hakkımızda</a></li>
+                        <li><a href="kilavuzlar.html">Kullanım Kılavuzları</a></li>
+                        <li><a href="blog.html">Blog</a></li>
+                        <li><a href="iletisim.html#sss">Sıkça Sorulan Sorular</a></li>
+                        <li><a href="iletisim.html">İletişim</a></li>
+                        <li><a href="gizlilik.html">Gizlilik Politikası</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2026 Eltaş Mağazaları. Tüm hakları saklıdır. | <a href="sitemap.xml">Sitemap</a></p>
+            </div>
+        </div>
+    </footer>
+
+    <div id="blog-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" id="blog-modal-close">&times;</span>
+            <div id="blog-modal-body"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

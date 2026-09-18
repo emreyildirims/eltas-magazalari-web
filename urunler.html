@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ürünlerimiz | Eltaş Mağazaları</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="container nav-wrapper">
+            <a href="index.html" class="logo"><img src="images/logo.png" alt="Eltaş Mağazaları" class="logo-img"></a>
+            <div class="menu-toggle" id="mobile-menu">
+                <span></span><span></span><span></span>
+            </div>
+            <nav>
+                <ul id="nav-list">
+                    <li><a href="index.html">Anasayfa</a></li>
+                    <li><a href="hakkimizda.html">Hakkımızda</a></li>
+                    <li><a href="index.html#subelerimiz">Şubelerimiz</a></li>
+                    <li><a href="urunler.html">Ürünlerimiz</a></li>
+                    <li><a href="iletisim.html">İletişim</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="page-header reveal">
+        <div class="container">
+            <h1>Ürün Kataloğumuz</h1>
+            <p>Aradığınız kaliteyi Eltaş güvencesiyle keşfedin.</p>
+        </div>
+    </div>
+
+    <section class="products" style="min-height: 40vh;">
+        <div class="container reveal">
+            <div class="category-filters" id="category-filters"></div>
+            <div class="product-grid" id="product-container"></div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-col">
+                    <h4>Eltaş Mağazaları</h4>
+                    <p>Bilecik'in en güvenilir teknoloji ve konsept mağazası.</p>
+                    <div class="social-icons" style="margin-top: 15px;">
+                        <a href="https://instagram.com" title="Instagram" aria-label="Instagram sayfamızı ziyaret edin">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                        </a>
+                        <a href="https://facebook.com" title="Facebook" aria-label="Facebook sayfamızı ziyaret edin">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="footer-col">
+                    <h4>İletişim & Şubelerimiz</h4>
+                    <p><strong>Şubeler:</strong> Merkez, Bozüyük, Osmaneli, Gölpazarı, Söğüt</p>
+                    <p><strong>Merkez Ofis:</strong> Cumhuriyet Mah. Atatürk Blv. Bilecik</p>
+                    <p><strong>Tel:</strong> <a href="tel:+905551234567">+90 (555) 123 45 67</a></p>
+                    <p><strong>E-posta:</strong> <a href="mailto:bilgi@eltasbeyazesya.com.tr">bilgi@eltasbeyazesya.com.tr</a></p>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Hızlı Bağlantılar</h4>
+                    <ul style="list-style: none; padding: 0;">
+                        <li><a href="hakkimizda.html">Hakkımızda</a></li>
+                        <li><a href="urunler.html">Ürünlerimiz</a></li>
+                        <li><a href="iletisim.html">İletişim</a></li>
+                        <li><a href="#gizlilik">Gizlilik Politikası</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2024 Eltaş Mağazaları. Tüm hakları saklıdır. | <a href="sitemap.xml">Sitemap</a></p>
+            </div>
+        </div>
+    </footer>
+
+    <div id="product-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

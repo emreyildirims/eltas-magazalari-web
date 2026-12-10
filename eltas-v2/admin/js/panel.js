@@ -1,0 +1,497 @@
+'use strict';
+// Yönetim paneli. Kullanıcıdan gelen hiçbir veri innerHTML ile basılmaz: tüm DOM h() ile kurulur.
+(() => {
+  /* ---------- Yardımcılar ---------- */
+  function h(tag, attrs = {}, ...children) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v === null || v === undefined || v === false) continue;
+      if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else if (k === 'class') el.className = v;
+      else if (k === 'dataset') Object.assign(el.dataset, v);
+      else if (v === true) el.setAttribute(k, '');
+      else el.setAttribute(k, v);
+    }
+    for (const c of children.flat(Infinity)) {
+      if (c === null || c === undefined || c === false) continue;
+      el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+    }
+    return el;
+  }
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const tl = (kurus) => (kurus == null ? '' : new Intl.NumberFormat('tr-TR', { minimumFractionDigits: kurus % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(kurus / 100) + ' ₺');
+  const tlInput = (kurus) => (kurus == null ? '' : new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 2 }).format(kurus / 100));
+  const dt = (ms) => new Date(ms).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const d = (iso) => (iso ? new Date(iso + 'T12:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
+  const todayTR = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date());
+  const addDays = (iso, n) => { const x = new Date(iso + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+
+  let me = null;
+  const view = $('#gorunum');
+
+  function toast(text, type = 'ok') {
+    $$('.toast').forEach((t) => t.remove());
+    const t = h('div', { class: `toast${type === 'error' ? ' toast--error' : ''}`, role: 'status' }, text);
+    document.body.append(t);
+    setTimeout(() => t.remove(), 3500);
+  }
+
+  async function api(method, url, data) {
+    const opts = { method, credentials: 'same-origin', headers: {} };
+    if (me) opts.headers['X-CSRF-Token'] = me.csrf;
+    if (data instanceof FormData) opts.body = data;
+    else if (data !== undefined) { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(data); }
+    const res = await fetch('/yonetim/api' + url, opts);
+    if (res.status === 401) { location.replace('/yonetim/giris'); throw new Error('oturum'); }
+    const body = await res.json().catch(() => ({}));
+    if (res.status === 403 && body.code === 'SIFRE_DEGISTIR') { renderForcePassword(); throw new Error('sifre'); }
+    if (!res.ok) { const e = new Error(body.error || 'İşlem tamamlanamadı.'); e.field = body.field; throw e; }
+    return body;
+  }
+
+  function fieldError(form, err) {
+    $$('.field.has-error', form).forEach((f) => f.classList.remove('has-error'));
+    $$('.field__error', form).forEach((e) => e.remove());
+    const input = err.field && form.querySelector(`[name="${CSS.escape(err.field)}"]`);
+    const field = input && input.closest('.field');
+    if (field) { field.classList.add('has-error'); field.append(h('span', { class: 'field__error' }, err.message)); input.focus(); }
+    else toast(err.message, 'error');
+  }
+
+  function head(title, sub, ...actions) {
+    return h('div', { class: 'main__head' }, h('div', {}, h('h1', {}, title), sub ? h('p', {}, sub) : null), actions.length ? h('div', { class: 'row-actions' }, actions) : null);
+  }
+
+  const isAdmin = () => me.rol === 'yonetici';
+  const branchName = (slug) => me.sabitler.subeler.find((b) => b.slug === slug)?.ad || slug;
+
+  /* ---------- Yönlendirme ---------- */
+  const routes = { genel: renderDashboard, kampanyalar: renderCampaigns, talepler: renderRequests, subeler: renderBranches, ayarlar: renderSettings, kullanicilar: renderUsers, kayitlar: renderAudit, guvenlik: renderSecurity };
+  async function route() {
+    const key = (location.hash.slice(1) || 'genel').split('?')[0];
+    const fn = routes[key] || renderDashboard;
+    $$('.side a[href^="#"]').forEach((a) => (a.getAttribute('href') === '#' + key ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+    view.replaceChildren(h('p', { class: 'muted' }, 'Yükleniyor…'));
+    try { await fn(); view.focus({ preventScroll: true }); } catch (e) { if (!['oturum', 'sifre'].includes(e.message)) view.replaceChildren(h('div', { class: 'panel' }, e.message)); }
+  }
+
+  async function refreshBadge() {
+    try {
+      const o = await api('GET', '/ozet');
+      const b = $('#rozet-talep');
+      b.hidden = !o.yeniTalep; b.textContent = o.yeniTalep;
+      return o;
+    } catch { return null; }
+  }
+
+  /* ---------- Genel bakış ---------- */
+  async function renderDashboard() {
+    const o = await refreshBadge();
+    const bars = (rows, labelFn) => {
+      if (!rows.length) return h('p', { class: 'muted' }, 'Son 30 günde talep yok.');
+      const max = Math.max(...rows.map((r) => r.n));
+      return h('div', { class: 'bars' }, rows.sort((a, b) => b.n - a.n).map((r) => {
+        const fill = h('div', { class: 'bar__fill' }); fill.style.width = `${(r.n / max) * 100}%`;
+        return h('div', { class: 'bar' }, h('span', {}, labelFn(r)), h('div', { class: 'bar__track' }, fill), h('b', {}, r.n));
+      }));
+    };
+    view.replaceChildren(
+      head(`Merhaba ${me.ad.split(' ')[0]}`, 'Bugün sitede neler oluyor:'),
+      h('div', { class: 'stats' },
+        h('a', { class: `stat${o.yeniTalep ? ' stat--alert' : ''}`, href: '#talepler' }, h('b', {}, o.yeniTalep), h('span', {}, 'aranmayı bekleyen talep')),
+        h('a', { class: 'stat', href: '#kampanyalar' }, h('b', {}, o.aktifKampanya), h('span', {}, 'kampanya şu an sitede')),
+        h('a', { class: 'stat', href: '#kampanyalar' }, h('b', {}, o.bitecekler.length), h('span', {}, 'kampanya 7 gün içinde bitiyor'))),
+      h('div', { class: 'grid2' },
+        h('section', { class: 'panel' }, h('h2', {}, 'Bekleyen talepler'),
+          o.sonTalepler.length
+            ? h('table', { class: 'data' }, h('tbody', {}, o.sonTalepler.map((t) => h('tr', {},
+              h('td', {}, h('div', { class: 'cell-title' }, t.name), h('div', { class: 'cell-sub' }, me.sabitler.talepTurleri[t.type])),
+              h('td', {}, branchName(t.branch)), h('td', { class: 'num cell-sub' }, dt(t.created_at))))))
+            : h('p', { class: 'muted' }, 'Bekleyen talep yok.'),
+          h('p', {}, h('a', { href: '#talepler' }, 'Tüm talepleri aç'))),
+        h('section', { class: 'panel' }, h('h2', {}, 'Bitmek üzere olan kampanyalar'),
+          o.bitecekler.length
+            ? h('table', { class: 'data' }, h('tbody', {}, o.bitecekler.map((c) => h('tr', {}, h('td', { class: 'cell-title' }, c.title), h('td', { class: 'num' }, d(c.ends_on))))))
+            : h('p', { class: 'muted' }, 'Önümüzdeki 7 günde biten kampanya yok.'))),
+      h('div', { class: 'grid2' },
+        h('section', { class: 'panel' }, h('h2', {}, 'Son 30 gün: şubelere gelen talepler'), bars(o.talepSube, (r) => branchName(r.branch))),
+        h('section', { class: 'panel' }, h('h2', {}, 'Son 30 gün: talep türleri'), bars(o.talepTur, (r) => me.sabitler.talepTurleri[r.type]))),
+    );
+  }
+
+  /* ---------- Kampanyalar ---------- */
+  function campaignState(c) {
+    const t = todayTR();
+    if (c.status === 'taslak') return ['Taslak', 'draft'];
+    if (c.ends_on < t) return ['Süresi doldu', 'ended'];
+    if (c.starts_on > t) return [`${d(c.starts_on)} başlıyor`, 'planned'];
+    return ['Yayında', 'live'];
+  }
+
+  async function renderCampaigns() {
+    const list = await api('GET', '/kampanyalar');
+    const addBtn = h('button', { class: 'btn btn--primary', type: 'button', onclick: () => openCampaign() }, 'Kampanya ekle');
+    view.replaceChildren(head('Kampanyalar', 'Yayındaki kampanyalar, başlangıç ve bitiş tarihlerine göre sitede otomatik görünür ve kalkar.', addBtn));
+    if (!list.length) {
+      view.append(h('div', { class: 'panel empty-state' }, h('strong', {}, 'Henüz kampanya yok'), 'İlk kampanyanızı ekleyin; ana sayfadaki vitrin etiketinde ve kampanya listesinde görünsün.'));
+      return;
+    }
+    view.append(h('div', { class: 'panel table-wrap' }, h('table', { class: 'data' },
+      h('thead', {}, h('tr', {}, ['Kampanya', 'Fiyat', 'Tarih', 'Şubeler', 'Durum', ''].map((x) => h('th', {}, x)))),
+      h('tbody', {}, list.map((c) => {
+        const [label, cls] = campaignState(c);
+        return h('tr', {},
+          h('td', {}, h('div', { class: 'cell-title' }, c.title, c.featured ? h('span', { class: 'pill', title: 'Ana sayfa vitrininde' }, ' Vitrin') : null), h('div', { class: 'cell-sub' }, `${c.brand}, ${me.sabitler.kategoriler[c.category]}`)),
+          h('td', { class: 'num' }, h('div', { class: 'cell-title' }, tl(c.new_price)), c.old_price ? h('div', { class: 'cell-sub' }, h('s', {}, tl(c.old_price))) : null),
+          h('td', { class: 'num' }, h('div', {}, d(c.starts_on)), h('div', { class: 'cell-sub' }, `${d(c.ends_on)} bitiyor`)),
+          h('td', {}, c.branches.length ? c.branches.map(branchName).join(', ') : 'Tümü'),
+          h('td', {}, h('span', { class: `pill pill--${cls}` }, label)),
+          h('td', {}, h('div', { class: 'row-actions' },
+            h('button', { class: 'btn btn--sm btn--plain', type: 'button', onclick: () => openCampaign(c) }, 'Düzenle'),
+            h('button', { class: 'btn btn--sm btn--danger', type: 'button', onclick: () => deleteCampaign(c) }, 'Sil'))));
+      })))));
+  }
+
+  async function deleteCampaign(c) {
+    if (!confirm(`"${c.title}" kampanyası silinsin mi? Bu işlem geri alınamaz.`)) return;
+    try { await api('DELETE', `/kampanyalar/${c.id}`); toast('Kampanya silindi.'); renderCampaigns(); } catch (e) { toast(e.message, 'error'); }
+  }
+
+  function openCampaign(c = null) {
+    const dlg = $('#kampanya-diyalog');
+    const t = todayTR();
+    const restricted = me.rol === 'editor' && me.sube;
+    const field = (label, input, hint) => h('label', { class: 'field' }, h('span', { class: 'field__label' }, label), input, hint ? h('span', { class: 'hint' }, hint) : null);
+    const branchChecks = h('div', { class: 'inline-checks' }, me.sabitler.subeler.map((b) => {
+      const checked = restricted ? b.slug === me.sube : (!c || !c.branches.length || c.branches.includes(b.slug));
+      return h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'subeler', value: b.slug, checked, disabled: restricted && b.slug !== me.sube }), h('span', {}, b.ad));
+    }));
+    const preview = h('div', { class: 'dlg__previewTag' });
+    const form = h('form', { class: 'dlg__form', novalidate: true },
+      h('h2', { id: 'kampanya-diyalog-baslik' }, c ? 'Kampanyayı düzenle' : 'Yeni kampanya'),
+      field('Kampanya başlığı', h('input', { name: 'baslik', required: true, maxlength: 90, value: c?.title || '', placeholder: 'Ör. No-Frost buzdolabı 540 lt' })),
+      h('div', { class: 'row2' },
+        field('Marka', h('input', { name: 'marka', required: true, maxlength: 40, value: c?.brand || '', list: 'marka-listesi' })),
+        field('Kategori', h('select', { name: 'kategori' }, Object.entries(me.sabitler.kategoriler).map(([k, v]) => h('option', { value: k, selected: c?.category === k }, v))))),
+      h('datalist', { id: 'marka-listesi' }, ['Altus', 'Vestel', 'Samsung', 'Uğur', 'Ferre', 'Philips', 'Arzum', 'Fakir', 'Arnica', 'Karaca', 'Taç', 'Acar', 'Cottonbox'].map((m) => h('option', { value: m }))),
+      field('Kısa açıklama', h('textarea', { name: 'aciklama', rows: 2, maxlength: 280 }, c?.description || ''), 'En fazla 280 karakter. Ürünün öne çıkan özelliği veya kampanya şartı.'),
+      h('div', { class: 'row3' },
+        field('Kampanya fiyatı', h('input', { name: 'fiyat', inputmode: 'decimal', required: true, value: tlInput(c?.new_price) })),
+        field('Eski fiyat', h('input', { name: 'eskiFiyat', inputmode: 'decimal', value: tlInput(c?.old_price) }), 'Boş bırakılabilir'),
+        field('Senetle taksit (ay)', h('input', { name: 'taksit', type: 'number', min: 2, max: 24, value: c?.installment_months ?? '' }), 'Boş bırakılabilir')),
+      h('div', { class: 'row2' },
+        field('Başlangıç', h('input', { name: 'baslangic', type: 'date', required: true, value: c?.starts_on || t })),
+        field('Bitiş', h('input', { name: 'bitis', type: 'date', required: true, value: c?.ends_on || addDays(t, 14) }))),
+      h('fieldset', { class: 'field' }, h('legend', { class: 'field__label' }, 'Hangi şubelerde geçerli?'), branchChecks, h('input', { type: 'hidden', name: 'subelerAlan' })),
+      field('Görsel', h('input', { name: 'gorsel', type: 'file', accept: 'image/jpeg,image/png,image/webp' }), c?.image_path ? 'Yeni görsel seçerseniz eskisinin yerini alır.' : 'İsteğe bağlı. JPG, PNG veya WEBP, en fazla 2 MB.'),
+      c?.image_path ? h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'gorselKaldir', value: '1' }), h('span', {}, 'Mevcut görseli kaldır')) : null,
+      h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'vitrin', checked: !!c?.featured }), h('span', {}, 'Ana sayfadaki büyük vitrin etiketinde göster')),
+      h('fieldset', { class: 'field' }, h('legend', { class: 'field__label' }, 'Durum'),
+        h('div', { class: 'segs' },
+          h('label', { class: 'seg' }, h('input', { type: 'radio', name: 'durum', value: 'yayinda', checked: !c || c.status === 'yayinda' }), h('span', {}, 'Yayınla')),
+          h('label', { class: 'seg' }, h('input', { type: 'radio', name: 'durum', value: 'taslak', checked: c?.status === 'taslak' }), h('span', {}, 'Taslak olarak sakla')))),
+      h('div', { class: 'dlg__actions' },
+        h('button', { class: 'btn btn--plain', type: 'button', onclick: () => dlg.close() }, 'Vazgeç'),
+        h('button', { class: 'btn btn--primary', type: 'submit' }, c ? 'Değişiklikleri kaydet' : 'Kampanyayı kaydet')));
+
+    const renderPreview = () => {
+      const f = new FormData(form);
+      const parse = (s) => { s = String(s || '').replace(/\s|₺/g, ''); if (/,\d{1,2}$/.test(s)) s = s.replace(/\./g, '').replace(',', '.'); else s = s.replace(/[.,](?=\d{3}(\D|$))/g, ''); const n = Number(s); return n > 0 ? Math.round(n * 100) : null; };
+      const price = parse(f.get('fiyat')); const old = parse(f.get('eskiFiyat'));
+      const months = Number(f.get('taksit')) || null;
+      const off = price && old && old > price ? Math.round((1 - price / old) * 100) : 0;
+      const sel = f.getAll('subeler');
+      preview.replaceChildren(h('div', { class: 'tag' },
+        h('span', { class: 'tag__hole', 'aria-hidden': 'true' }),
+        h('p', { class: 'tag__brand' }, f.get('marka') || 'Marka', h('span', { class: 'tag__cat' }, me.sabitler.kategoriler[f.get('kategori')])),
+        h('h3', { class: 'tag__title' }, f.get('baslik') || 'Kampanya başlığı'),
+        f.get('aciklama') ? h('p', { class: 'tag__desc' }, f.get('aciklama')) : null,
+        h('p', { class: 'tag__price' }, old ? h('s', {}, tl(old)) : null, h('strong', {}, price ? tl(price) : '0 ₺'), off >= 5 ? h('span', { class: 'tag__off' }, `%${off} indirim`) : null),
+        months ? h('p', { class: 'tag__sticker' }, `Senetle ${months} ay taksit`) : null,
+        h('p', { class: 'tag__meta' }, h('span', {}, `Son gün ${d(f.get('bitis'))}`), h('span', {}, sel.length === me.sabitler.subeler.length ? 'Tüm şubelerde' : sel.map(branchName).join(', ')))));
+    };
+    form.addEventListener('input', renderPreview);
+    form.addEventListener('change', renderPreview);
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      if (restricted) { fd.delete('subeler'); fd.append('subeler', me.sube); }
+      if (!fd.getAll('subeler').length) { fieldError(form, { field: 'subelerAlan', message: 'En az bir şube seçin.' }); return; }
+      fd.set('vitrin', form.vitrin.checked ? '1' : '0');
+      fd.delete('subelerAlan');
+      if (!form.gorsel.files.length) fd.delete('gorsel');
+      const btn = $('button[type="submit"]', form); btn.disabled = true;
+      try {
+        await api(c ? 'PUT' : 'POST', c ? `/kampanyalar/${c.id}` : '/kampanyalar', fd);
+        dlg.close();
+        toast(fd.get('durum') === 'yayinda' ? 'Kampanya kaydedildi ve yayında.' : 'Kampanya taslak olarak kaydedildi.');
+        renderCampaigns();
+      } catch (err) { fieldError(form, err); } finally { btn.disabled = false; }
+    });
+
+    dlg.replaceChildren(h('div', { class: 'dlg' }, form, h('aside', { class: 'dlg__preview' }, h('p', {}, 'Sitede böyle görünecek'), preview)));
+    renderPreview();
+    dlg.showModal();
+    $('input[name="baslik"]', form).focus();
+  }
+
+  /* ---------- Talepler ---------- */
+  async function renderRequests() {
+    const params = new URLSearchParams(location.hash.split('?')[1] || '');
+    const status = params.get('durum') || 'yeni';
+    const list = await api('GET', `/talepler${status === 'tumu' ? '' : `?durum=${encodeURIComponent(status)}`}`);
+    refreshBadge();
+    const tabs = h('div', { class: 'tabs', role: 'group', 'aria-label': 'Duruma göre süz' },
+      [['yeni', 'Yeni'], ['arandi', 'Arandı'], ['tamamlandi', 'Tamamlandı'], ['iptal', 'İptal'], ['tumu', 'Tümü']].map(([k, v]) =>
+        h('a', { class: 'chip', href: `#talepler?durum=${k}`, 'aria-pressed': String(k === status) }, v)));
+    const exportBtn = h('a', { class: 'btn btn--plain', href: '/yonetim/api/talepler.csv' }, 'Excel için indir (CSV)');
+    view.replaceChildren(head('Talepler', me.rol === 'editor' && me.sube ? `${branchName(me.sube)} şubesine gelen randevu, servis, teklif ve çeyiz talepleri.` : 'Sitedeki formdan gelen randevu, servis, teklif ve çeyiz talepleri.', exportBtn), tabs);
+    if (!list.length) {
+      view.append(h('div', { class: 'panel empty-state' }, h('strong', {}, status === 'yeni' ? 'Bekleyen talep yok' : 'Bu durumda talep yok'), status === 'yeni' ? 'Yeni bir talep geldiğinde burada ve menüdeki rozette görünür.' : ''));
+      return;
+    }
+    list.forEach((r) => {
+      const sel = h('select', { 'aria-label': 'Durum' }, Object.entries(me.sabitler.talepDurumlari).map(([k, v]) => h('option', { value: k, selected: r.status === k }, v)));
+      const note = h('textarea', { rows: 2, maxlength: 500, placeholder: 'Personel notu (müşteri görmez)', 'aria-label': 'Personel notu' }, r.staff_note);
+      const save = h('button', { class: 'btn btn--sm btn--dark', type: 'button' }, 'Kaydet');
+      save.addEventListener('click', async () => {
+        save.disabled = true;
+        try { await api('PATCH', `/talepler/${r.id}`, { durum: sel.value, not: note.value }); toast('Talep güncellendi.'); renderRequests(); } catch (e) { toast(e.message, 'error'); save.disabled = false; }
+      });
+      const wa = 'https://wa.me/' + r.phone.replace(/\D/g, '');
+      view.append(h('article', { class: `req${r.status === 'yeni' ? ' req--yeni' : ''}` },
+        h('div', {},
+          h('div', { class: 'req__head' }, h('span', { class: 'req__name' }, r.name), h('a', { class: 'req__phone', href: `tel:${r.phone}` }, r.phone.replace(/^\+90(\d{3})(\d{3})(\d{2})(\d{2})$/, '0$1 $2 $3 $4')), h('a', { href: wa, target: '_blank', rel: 'noopener' }, 'WhatsApp'), h('span', { class: `pill pill--${r.status}` }, me.sabitler.talepDurumlari[r.status])),
+          h('p', { class: 'req__meta' }, `${me.sabitler.talepTurleri[r.type]}, ${branchName(r.branch)} şubesi, ${dt(r.created_at)}`, r.preferred_date ? `. Tercih edilen gün: ${d(r.preferred_date)}` : ''),
+          r.message ? h('p', { class: 'req__msg' }, r.message) : null,
+          r.items.length ? h('ul', { class: 'req__items', 'aria-label': 'Çeyiz listesi' }, r.items.map((i) => h('li', {}, i))) : null),
+        h('div', { class: 'req__side' }, sel, note, save)));
+    });
+  }
+
+  /* ---------- Şubeler ---------- */
+  async function renderBranches() {
+    const list = await api('GET', '/subeler');
+    const days = ['', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
+    view.replaceChildren(head('Şubeler ve saatler', 'Sitedeki "şu an açık" bilgisi bu saatlere göre hesaplanır. Bayram ve özel günlerde not ekleyin.'));
+    list.filter((b) => isAdmin() || !me.sube || b.slug === me.sube).forEach((b) => {
+      const rows = [1, 2, 3, 4, 5, 6, 7].map((day) => {
+        const hrs = b.hours[day];
+        const open = h('input', { type: 'time', value: hrs?.[0] || '09:00', disabled: !hrs, 'aria-label': `${days[day]} açılış` });
+        const close = h('input', { type: 'time', value: hrs?.[1] || '19:00', disabled: !hrs, 'aria-label': `${days[day]} kapanış` });
+        const on = h('input', { type: 'checkbox', checked: !!hrs });
+        on.addEventListener('change', () => { open.disabled = close.disabled = !on.checked; });
+        return { day, on, open, close, el: h('div', { class: 'hours__row' }, h('strong', {}, days[day]), h('label', { class: 'check' }, on, h('span', {}, 'Açık')), open, close) };
+      });
+      const phone = h('input', { name: 'telefon', value: b.phone.replace(/^\+90/, '0'), inputmode: 'tel' });
+      const note = h('input', { name: 'not', value: b.note, maxlength: 120, placeholder: 'Ör. Bayramın 1. günü kapalıyız' });
+      const form = h('form', { class: 'panel', novalidate: true },
+        h('h2', {}, b.name), h('p', { class: 'muted' }, b.address),
+        h('div', { class: 'hours' }, rows.map((r) => r.el)),
+        h('div', { class: 'row2' }, h('label', { class: 'field' }, h('span', { class: 'field__label' }, 'Şube telefonu'), phone), h('label', { class: 'field' }, h('span', { class: 'field__label' }, 'Sitede görünecek not'), note)),
+        h('div', { class: 'dlg__actions' }, h('button', { class: 'btn btn--primary', type: 'submit' }, 'Saatleri kaydet')));
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const saatler = {}; rows.forEach((r) => { saatler[r.day] = r.on.checked ? [r.open.value, r.close.value] : null; });
+        try { await api('PUT', `/subeler/${b.slug}`, { saatler, telefon: phone.value, not: note.value }); toast(`${b.name} şubesi kaydedildi.`); } catch (err) { fieldError(form, err); }
+      });
+      view.append(form);
+    });
+  }
+
+  /* ---------- Duyuru ve taksit ---------- */
+  async function renderSettings() {
+    const s = await api('GET', '/ayarlar');
+    const aktif = h('input', { type: 'checkbox', checked: s.duyuru.aktif });
+    const metin = h('input', { name: 'metin', maxlength: 140, value: s.duyuru.metin, placeholder: 'Ör. Kurban Bayramı boyunca tüm şubelerimiz açık' });
+    const dForm = h('form', { class: 'panel', novalidate: true },
+      h('h2', {}, 'Duyuru bandı'), h('p', { class: 'muted' }, 'Sitenin en üstünde kırmızı bant olarak görünür. Bayram saatleri, taşınma, yeni şube gibi kısa haberler için.'),
+      h('label', { class: 'field' }, h('span', { class: 'field__label' }, 'Duyuru metni'), metin, h('span', { class: 'hint' }, 'En fazla 140 karakter.')),
+      h('label', { class: 'check' }, aktif, h('span', {}, 'Duyuruyu sitede göster')),
+      h('div', { class: 'dlg__actions' }, h('button', { class: 'btn btn--primary', type: 'submit' }, 'Duyuruyu kaydet')));
+    dForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try { await api('PUT', '/ayarlar/duyuru', { aktif: aktif.checked, metin: metin.value }); toast(aktif.checked ? 'Duyuru yayında.' : 'Duyuru kaydedildi, sitede gizli.'); } catch (err) { fieldError(dForm, err); }
+    });
+    view.replaceChildren(head('Duyuru ve taksit', null), dForm);
+
+    const rows = Object.entries(s.taksitOranlari).map(([m, r]) => ({ m, r }));
+    const box = h('div', { class: 'hours' });
+    const drawRows = () => box.replaceChildren(...rows.map((row, i) => {
+      const mi = h('input', { type: 'number', min: 2, max: 24, value: row.m, 'aria-label': 'Ay', disabled: !isAdmin() });
+      const ri = h('input', { type: 'number', min: 0, max: 100, step: '0.5', value: row.r, 'aria-label': 'Vade farkı yüzdesi', disabled: !isAdmin() });
+      mi.addEventListener('input', () => { row.m = mi.value; }); ri.addEventListener('input', () => { row.r = ri.value; });
+      [mi, ri].forEach((x) => { x.className = 'num-input'; });
+      return h('div', { class: 'rates__row' }, h('span', {}, 'Vade (ay)'), mi, h('span', {}, 'Toplam vade farkı %'), ri,
+        isAdmin() ? h('button', { class: 'btn btn--sm btn--danger', type: 'button', onclick: () => { rows.splice(i, 1); drawRows(); } }, 'Kaldır') : null);
+    }));
+    drawRows();
+    const tForm = h('form', { class: 'panel', novalidate: true },
+      h('h2', {}, 'Senetli satış vade oranları'),
+      h('p', { class: 'muted' }, 'Sitedeki taksit hesaplayıcısı ve kampanya etiketlerindeki aylık tutar bu oranlarla hesaplanır.' + (isAdmin() ? '' : ' Oranları yalnızca yönetici değiştirebilir.')),
+      box,
+      isAdmin() ? h('div', { class: 'dlg__actions' },
+        h('button', { class: 'btn btn--plain', type: 'button', onclick: () => { rows.push({ m: '', r: '' }); drawRows(); } }, 'Vade ekle'),
+        h('button', { class: 'btn btn--primary', type: 'submit' }, 'Oranları kaydet')) : null);
+    tForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const oranlar = {}; rows.forEach((r) => { if (r.m !== '') oranlar[r.m] = r.r === '' ? 0 : Number(r.r); });
+      try { await api('PUT', '/ayarlar/taksit', { oranlar }); toast('Vade oranları kaydedildi.'); } catch (err) { toast(err.message, 'error'); }
+    });
+    view.append(tForm);
+  }
+
+  /* ---------- Kullanıcılar ---------- */
+  async function renderUsers() {
+    if (!isAdmin()) { view.replaceChildren(h('div', { class: 'panel' }, 'Bu sayfa yalnızca yöneticiler içindir.')); return; }
+    const users = await api('GET', '/kullanicilar');
+    const showSecret = (title, pw) => {
+      const box = h('div', { class: 'secret', role: 'status' }, title, h('code', {}, pw), h('span', { class: 'hint' }, 'Bu parola bir daha gösterilmez. Kişiye yüz yüze ya da telefonla iletin; ilk girişte kendi parolasını belirleyecek.'));
+      view.insertBefore(box, view.children[1]);
+      box.scrollIntoView({ block: 'center' });
+    };
+    const act = async (u, islem, confirmText) => {
+      if (confirmText && !confirm(confirmText)) return;
+      try {
+        const r = await api('PATCH', `/kullanicilar/${u.id}`, { islem });
+        await renderUsers();
+        if (r.geciciParola) showSecret(`${u.display_name} için geçici parola:`, r.geciciParola); else toast('Kullanıcı güncellendi.');
+      } catch (e) { toast(e.message, 'error'); }
+    };
+    const form = h('form', { class: 'panel', novalidate: true },
+      h('h2', {}, 'Personel ekle'),
+      h('div', { class: 'row3' },
+        h('label', { class: 'field' }, h('span', { class: 'field__label' }, 'Ad soyad'), h('input', { name: 'ad', required: true })),
+        h('label', { class: 'field' }, h('span', { class: 'field__label' }, 'Kullanıcı adı'), h('input', { name: 'kullanici', required: true, autocapitalize: 'none', placeholder: 'ör. ayse.bozuyuk' })),
+        h('label', { class: 'field' }, h('span', { class: 'field__label' }, 'Yetki'), h('select', { name: 'rol' },
+          h('option', { value: 'editor' }, 'Şube personeli'), h('option', { value: 'yonetici' }, 'Yönetici')))),
+      h('label', { class: 'field' }, h('span', { class: 'field__label' }, 'Şube'), h('select', { name: 'sube' }, h('option', { value: '' }, 'Tüm şubeler'), me.sabitler.subeler.map((b) => h('option', { value: b.slug }, b.ad))),
+        h('span', { class: 'hint' }, 'Şube personeli yalnızca seçilen şubenin taleplerini ve kampanyalarını görür.')),
+      h('div', { class: 'dlg__actions' }, h('button', { class: 'btn btn--primary', type: 'submit' }, 'Personeli ekle')));
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = Object.fromEntries(new FormData(form));
+      try { const r = await api('POST', '/kullanicilar', f); await renderUsers(); showSecret(`${f.ad} eklendi. Geçici parola:`, r.geciciParola); } catch (err) { fieldError(form, err); }
+    });
+    view.replaceChildren(head('Kullanıcılar', 'Herkesin kendi hesabı olsun; ortak parola kullanmayın. İşlem kaydı kimin ne yaptığını gösterir.'),
+      h('div', { class: 'panel table-wrap' }, h('table', { class: 'data' },
+        h('thead', {}, h('tr', {}, ['Kişi', 'Yetki', 'İki adımlı doğrulama', 'Son giriş', ''].map((x) => h('th', {}, x)))),
+        h('tbody', {}, users.map((u) => h('tr', {},
+          h('td', {}, h('div', { class: 'cell-title' }, u.display_name), h('div', { class: 'cell-sub' }, u.username, u.disabled ? ' (pasif)' : '', u.locked_until > Date.now() ? ' (kilitli)' : '')),
+          h('td', {}, u.role === 'yonetici' ? 'Yönetici' : `Şube personeli${u.branch ? `, ${branchName(u.branch)}` : ''}`),
+          h('td', {}, u.totp_enabled ? h('span', { class: 'pill pill--live' }, 'Açık') : h('span', { class: 'pill pill--ended' }, 'Kapalı')),
+          h('td', { class: 'num cell-sub' }, u.last_login_at ? dt(u.last_login_at) : 'Hiç giriş yapmadı'),
+          h('td', {}, u.username === me.kullanici ? h('span', { class: 'cell-sub' }, 'Siz') : h('div', { class: 'row-actions' },
+            h('button', { class: 'btn btn--sm btn--plain', type: 'button', onclick: () => act(u, 'parola-sifirla', `${u.display_name} için yeni geçici parola oluşturulsun mu? Açık oturumları kapanır.`) }, 'Parola sıfırla'),
+            u.totp_enabled ? h('button', { class: 'btn btn--sm btn--plain', type: 'button', onclick: () => act(u, 'iki-adim-sifirla', `${u.display_name} için iki adımlı doğrulama sıfırlansın mı? Telefonunu kaybettiyse kullanın.`) }, '2FA sıfırla') : null,
+            u.disabled
+              ? h('button', { class: 'btn btn--sm btn--plain', type: 'button', onclick: () => act(u, 'aktif') }, 'Etkinleştir')
+              : h('button', { class: 'btn btn--sm btn--danger', type: 'button', onclick: () => act(u, 'pasif', `${u.display_name} pasifleştirilsin mi? Hemen oturumu kapanır ve giriş yapamaz.`) }, 'Pasifleştir')))))))),
+      form);
+  }
+
+  /* ---------- İşlem kaydı ---------- */
+  const ACTIONS = {
+    giris: 'Giriş yaptı', cikis: 'Çıkış yaptı', hatali_giris: 'Hatalı parola denemesi', hesap_kilitlendi: 'Hesap kilitlendi (5 hatalı deneme)',
+    parola_degisti: 'Parolasını değiştirdi', iki_adim_acildi: 'İki adımlı doğrulamayı açtı', iki_adim_kapatildi: 'İki adımlı doğrulamayı kapattı', oturum_kapatildi: 'Bir oturumu kapattı',
+    kampanya_eklendi: 'Kampanya ekledi', kampanya_guncellendi: 'Kampanya güncelledi', kampanya_silindi: 'Kampanya sildi',
+    talep_guncellendi: 'Talep durumunu değiştirdi', talepler_disa_aktarildi: 'Talepleri dışa aktardı', sube_guncellendi: 'Şube bilgisini güncelledi',
+    duyuru_guncellendi: 'Duyuruyu güncelledi', taksit_oranlari_guncellendi: 'Vade oranlarını güncelledi', kullanici_eklendi: 'Kullanıcı ekledi',
+    parola_sifirlandi: 'Kullanıcı parolasını sıfırladı', kullanici_pasif: 'Kullanıcıyı pasifleştirdi', kullanici_aktif: 'Kullanıcıyı etkinleştirdi', 'kullanici_iki-adim-sifirla': 'Kullanıcının 2FA kaydını sıfırladı',
+  };
+  async function renderAudit() {
+    if (!isAdmin()) { view.replaceChildren(h('div', { class: 'panel' }, 'Bu sayfa yalnızca yöneticiler içindir.')); return; }
+    const rows = await api('GET', '/kayitlar');
+    const detail = (r) => { try { const x = JSON.parse(r.detail || 'null'); return x?.baslik || x?.username || x?.durum || ''; } catch { return ''; } };
+    view.replaceChildren(head('İşlem kaydı', 'Paneldeki her giriş ve değişiklik burada tutulur. Kayıtlar silinemez.'),
+      h('div', { class: 'panel table-wrap' }, h('table', { class: 'data' },
+        h('thead', {}, h('tr', {}, ['Zaman', 'Kişi', 'İşlem', 'Ayrıntı', 'IP'].map((x) => h('th', {}, x)))),
+        h('tbody', {}, rows.map((r) => h('tr', {},
+          h('td', { class: 'num cell-sub' }, dt(r.created_at)), h('td', {}, r.username || '—'),
+          h('td', {}, ['hatali_giris', 'hesap_kilitlendi'].includes(r.action) ? h('strong', { class: 'form-msg is-error' }, ACTIONS[r.action]) : (ACTIONS[r.action] || r.action)),
+          h('td', { class: 'cell-sub' }, detail(r)), h('td', { class: 'num cell-sub' }, r.ip || '')))))));
+  }
+
+  /* ---------- Parola ve güvenlik ---------- */
+  function passwordForm({ forced = false } = {}) {
+    const form = h('form', { class: 'panel', novalidate: true },
+      h('h2', {}, forced ? 'Yeni parolanızı belirleyin' : 'Parolayı değiştir'),
+      forced ? h('p', { class: 'muted' }, 'Size verilen geçici parolayı kendi parolanızla değiştirmeden devam edemezsiniz.') : null,
+      h('label', { class: 'field' }, h('span', { class: 'field__label' }, forced ? 'Geçici parola' : 'Mevcut parola'), h('input', { name: 'mevcut', type: 'password', autocomplete: 'current-password', required: true })),
+      h('label', { class: 'field' }, h('span', { class: 'field__label' }, 'Yeni parola'), h('input', { name: 'yeni', type: 'password', autocomplete: 'new-password', minlength: 12, required: true }),
+        h('span', { class: 'hint' }, 'En az 12 karakter. Akılda kalan birkaç kelimeden oluşan bir cümle iyi bir seçimdir.')),
+      h('label', { class: 'field' }, h('span', { class: 'field__label' }, 'Yeni parola (tekrar)'), h('input', { name: 'tekrar', type: 'password', autocomplete: 'new-password', required: true })),
+      h('div', { class: 'dlg__actions' }, h('button', { class: 'btn btn--primary', type: 'submit' }, 'Parolayı değiştir')));
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (form.yeni.value !== form.tekrar.value) { fieldError(form, { field: 'tekrar', message: 'Parolalar aynı değil.' }); return; }
+      try {
+        await api('POST', '/sifre', { mevcut: form.mevcut.value, yeni: form.yeni.value });
+        toast('Parolanız değiştirildi. Diğer cihazlardaki oturumlar kapatıldı.');
+        if (forced) { location.hash = '#guvenlik'; await boot(); } else form.reset();
+      } catch (err) { fieldError(form, err); }
+    });
+    return form;
+  }
+
+  function renderForcePassword() {
+    $('.side').hidden = true;
+    view.replaceChildren(head('Hoş geldiniz', null), passwordForm({ forced: true }));
+  }
+
+  async function renderSecurity() {
+    const sessions = await api('GET', '/oturumlar');
+    const twofa = h('section', { class: 'panel' }, h('h2', {}, 'İki adımlı doğrulama'));
+    const draw2fa = () => {
+      twofa.replaceChildren(h('h2', {}, 'İki adımlı doğrulama'));
+      if (me.ikiAdim) {
+        const pw = h('input', { name: 'parola', type: 'password', autocomplete: 'current-password' });
+        const f = h('form', { novalidate: true }, h('p', {}, h('span', { class: 'pill pill--live' }, 'Açık'), ' Girişte parolanızın yanında telefonunuzdaki kod da isteniyor.'),
+          h('div', { class: 'row2' }, h('label', { class: 'field' }, h('span', { class: 'field__label' }, 'Kapatmak için parolanız'), pw), h('div', {})),
+          h('div', { class: 'dlg__actions' }, h('button', { class: 'btn btn--danger', type: 'submit' }, 'İki adımlı doğrulamayı kapat')));
+        f.addEventListener('submit', async (e) => { e.preventDefault(); try { await api('POST', '/iki-adim/kapat', { parola: pw.value }); me.ikiAdim = false; toast('İki adımlı doğrulama kapatıldı.'); draw2fa(); } catch (err) { fieldError(f, err); } });
+        twofa.append(f);
+      } else {
+        const start = h('button', { class: 'btn btn--primary', type: 'button' }, 'Kurulumu başlat');
+        twofa.append(h('p', {}, 'Parolanız ele geçse bile hesabınıza girilemesin. Telefonunuza Google Authenticator veya Microsoft Authenticator kurun, sonra buradaki karekodu okutun.'), start);
+        start.addEventListener('click', async () => {
+          const r = await api('POST', '/iki-adim/baslat');
+          const code = h('input', { name: 'kod', class: 'code-input', inputmode: 'numeric', maxlength: 6, autocomplete: 'one-time-code' });
+          const f = h('form', { novalidate: true },
+            h('div', { class: 'qr' }, h('img', { src: r.qr, alt: 'Doğrulama uygulaması için karekod', width: 180, height: 180 }),
+              h('div', {}, h('p', {}, '1. Uygulamada "Hesap ekle" deyip karekodu okutun.'), h('p', { class: 'hint' }, 'Karekod okutamıyorsanız bu anahtarı elle girin:'), h('code', {}, r.sir))),
+            h('label', { class: 'field' }, h('span', { class: 'field__label' }, '2. Uygulamada görünen 6 haneli kodu girin'), code),
+            h('div', { class: 'dlg__actions' }, h('button', { class: 'btn btn--primary', type: 'submit' }, 'Doğrula ve aç')));
+          f.addEventListener('submit', async (e) => { e.preventDefault(); try { await api('POST', '/iki-adim/onayla', { kod: code.value }); me.ikiAdim = true; toast('İki adımlı doğrulama açıldı.'); draw2fa(); } catch (err) { fieldError(f, err); } });
+          twofa.replaceChildren(h('h2', {}, 'İki adımlı doğrulamayı kur'), f);
+          code.focus();
+        });
+      }
+    };
+    draw2fa();
+    view.replaceChildren(head('Parola ve güvenlik', null), twofa, passwordForm(),
+      h('section', { class: 'panel table-wrap' }, h('h2', {}, 'Açık oturumlar'),
+        h('p', { class: 'muted' }, 'Oturumlar 30 dakika işlem yapılmazsa, her durumda da 8 saat sonra kendiliğinden kapanır.'),
+        h('table', { class: 'data' }, h('thead', {}, h('tr', {}, ['Cihaz', 'IP', 'Son işlem', ''].map((x) => h('th', {}, x)))),
+          h('tbody', {}, sessions.map((s) => h('tr', {},
+            h('td', { class: 'cell-sub' }, (s.user_agent || '').slice(0, 70)), h('td', { class: 'num' }, s.ip), h('td', { class: 'num' }, dt(s.last_seen_at)),
+            h('td', {}, s.buOturum ? h('span', { class: 'pill' }, 'Bu cihaz') : h('button', { class: 'btn btn--sm btn--danger', type: 'button', onclick: async () => { await api('DELETE', `/oturumlar/${s.public_id}`); toast('Oturum kapatıldı.'); renderSecurity(); } }, 'Oturumu kapat'))))))));
+  }
+
+  /* ---------- Başlangıç ---------- */
+  async function boot() {
+    me = await fetch('/yonetim/api/ben', { credentials: 'same-origin' }).then((r) => { if (r.status === 401) { location.replace('/yonetim/giris'); throw new Error('oturum'); } return r.json(); });
+    $('#kullanici-ad').textContent = me.ad;
+    $('#kullanici-rol').textContent = me.rol === 'yonetici' ? 'Yönetici' : `Şube personeli${me.sube ? `, ${branchName(me.sube)}` : ''}`;
+    $$('[data-rol="yonetici"]').forEach((el) => { el.hidden = me.rol !== 'yonetici'; });
+    if (me.sifreDegistir) { renderForcePassword(); return; }
+    $('.side').hidden = false;
+    if (!me.ikiAdim && !sessionStorage.getItem('2fa-hatirlatma')) { sessionStorage.setItem('2fa-hatirlatma', '1'); setTimeout(() => toast('Hesabınızı korumak için iki adımlı doğrulamayı açın: Parola ve güvenlik.'), 600); }
+    route();
+  }
+
+  $('#cikis').addEventListener('click', async () => { try { await api('POST', '/cikis'); } finally { location.replace('/yonetim/giris'); } });
+  window.addEventListener('hashchange', route);
+  boot().catch(() => {});
+})();

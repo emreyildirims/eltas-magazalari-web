@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Yönetim | Eltaş Mağazaları</title>
+  <link rel="stylesheet" href="/yonetim/static/css/admin.css">
+</head>
+<body class="admin">
+  <div class="shell">
+    <nav class="side" aria-label="Yönetim menüsü">
+      <a class="side__logo" href="/" target="_blank" rel="noopener" title="Siteyi yeni sekmede aç"><img src="/images/logo.png" alt="Eltaş Mağazaları" width="82" height="38"></a>
+      <a href="#genel">Genel bakış</a>
+      <a href="#kampanyalar">Kampanyalar</a>
+      <a href="#talepler">Talepler <span class="side__badge" id="rozet-talep" hidden></span></a>
+      <a href="#subeler">Şubeler ve saatler</a>
+      <a href="#ayarlar">Duyuru ve taksit</a>
+      <p class="side__group" data-rol="yonetici">Yönetici</p>
+      <a href="#kullanicilar" data-rol="yonetici">Kullanıcılar</a>
+      <a href="#kayitlar" data-rol="yonetici">İşlem kaydı</a>
+      <p class="side__group">Hesabım</p>
+      <a href="#guvenlik">Parola ve güvenlik</a>
+      <div class="side__user"><strong id="kullanici-ad"></strong><span id="kullanici-rol"></span><br><button type="button" id="cikis">Çıkış yap</button></div>
+    </nav>
+    <main class="main" id="gorunum" tabindex="-1"></main>
+  </div>
+  <dialog id="kampanya-diyalog" aria-labelledby="kampanya-diyalog-baslik"></dialog>
+  <script src="/yonetim/static/js/panel.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Eltaş Mağazaları | Bilecik'te beyaz eşya, elektronik, züccaciye ve çeyiz</title>
+  <meta name="description" content="Bilecik Merkez, Bozüyük, Osmaneli, Gölpazarı ve Söğüt'te 5 mağaza. Güncel kampanyalar, senetle taksitli satış, ücretsiz kurulum ve hızlı teslimat.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="preload" href="/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/site.css">
+  <link rel="icon" href="/images/logo.png">
+</head>
+<body>
+  <a class="skip" href="#icerik">İçeriğe geç</a>
+  <!--@DUYURU-->
+
+  <header class="top">
+    <div class="wrap top__inner">
+      <a href="/" class="top__logo"><img src="/images/logo.png" alt="Eltaş Mağazaları" width="173" height="80"></a>
+      <button class="top__menu" type="button" aria-expanded="false" aria-controls="ana-menu">Menü</button>
+      <nav id="ana-menu" class="top__nav" aria-label="Ana menü">
+        <a href="#kampanyalar">Kampanyalar</a>
+        <a href="#taksit">Taksit hesapla</a>
+        <a href="#subeler">Şubeler</a>
+        <a href="#talep">Randevu ve teklif</a>
+      </nav>
+      <a class="top__call" href="tel:+905462282345"><span class="top__call-label">Bizi arayın</span> 0546 228 23 45</a>
+    </div>
+  </header>
+
+  <main id="icerik">
+    <section class="hero">
+      <div class="wrap hero__grid">
+        <div class="hero__text">
+          <h1>İhtiyaç duyduğunuz her şey için, Bilecik'in beş ilçesinde.</h1>
+          <p class="hero__lead">Beyaz eşyadan televizyona, züccaciyeden çeyize. Kredi kartı olmadan senetle taksit, ücretsiz kurulum ve çoğu üründe ertesi gün teslimat.</p>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="#kampanyalar">Kampanyaları gör</a>
+            <a class="btn btn--ghost" href="https://wa.me/905462282345" target="_blank" rel="noopener">WhatsApp'tan sor</a>
+          </div>
+          <ul class="hero__facts">
+            <li><strong>5 mağaza</strong> Merkez, Bozüyük, Osmaneli, Gölpazarı, Söğüt</li>
+            <li><strong>Senetle taksit</strong> Kredi kartı gerekmeden</li>
+            <li><strong>Ücretsiz kurulum</strong> Tüm şubelerde, aynı gün planlama</li>
+          </ul>
+        </div>
+        <!--@VITRIN-->
+      </div>
+    </section>
+
+    <section id="kampanyalar" class="band band--grey" aria-labelledby="kampanyalar-baslik">
+      <div class="wrap">
+        <div class="band__head">
+          <h2 id="kampanyalar-baslik">Kampanyalar</h2>
+          <p class="band__count"><span id="kampanya-sayac"><!--@KAMPANYA_SAYISI--></span> kampanya gösteriliyor</p>
+        </div>
+        <div class="filters" role="group" aria-label="Kampanyaları süz">
+          <div class="filters__chips">
+            <button type="button" class="chip" data-branch="" aria-pressed="true">Tüm şubeler</button>
+            <!--@SUBE_FILTRELERI-->
+          </div>
+          <label class="filters__select">
+            <span class="sr">Kategori</span>
+            <select id="kategori-filtre">
+              <option value="">Tüm kategoriler</option>
+              <!--@KATEGORILER-->
+            </select>
+          </label>
+        </div>
+        <div class="tags" id="kampanya-listesi">
+          <!--@KAMPANYALAR-->
+        </div>
+        <p class="empty" id="kampanya-bos" hidden>Bu seçimde şu an kampanya yok. Başka bir şube veya kategori seçin, ya da <a href="#talep">fiyat teklifi isteyin</a>.</p>
+      </div>
+    </section>
+
+    <section id="taksit" class="band" aria-labelledby="taksit-baslik">
+      <div class="wrap split">
+        <div class="split__text">
+          <h2 id="taksit-baslik">Senetle taksit, kredi kartı olmadan</h2>
+          <p>Eltaş'ta alışverişinizi mağazada senetle taksitlendirebilirsiniz. Ürün fiyatını yazın, vadeyi seçin, aylık ödemenizi hemen görün.</p>
+          <p class="muted">Kesin tutar ve gerekli belgeler için şubemizle görüşün. Senetli satışta kimlik ve kefil koşulları şubede açıklanır.</p>
+        </div>
+        <form class="calc" id="taksit-formu" data-oranlar="@ORANLAR" novalidate>
+          <label class="field">
+            <span class="field__label">Ürün fiyatı</span>
+            <span class="field__money"><input id="taksit-fiyat" inputmode="numeric" autocomplete="off" placeholder="25.000" value="25.000"><span aria-hidden="true">₺</span></span>
+          </label>
+          <fieldset class="field">
+            <legend class="field__label">Vade</legend>
+            <div class="segs"><!--@AYLAR--></div>
+          </fieldset>
+          <output class="calc__out" for="taksit-fiyat" aria-live="polite">
+            <span class="calc__monthly" id="taksit-aylik">—</span>
+            <span class="calc__detail" id="taksit-detay"></span>
+          </output>
+        </form>
+      </div>
+    </section>
+
+    <section id="subeler" class="band band--grey" aria-labelledby="subeler-baslik">
+      <div class="wrap">
+        <div class="band__head">
+          <h2 id="subeler-baslik">Şubeler</h2>
+          <p class="band__count" id="sube-ozet"></p>
+        </div>
+        <ul class="branches"><!--@SUBELER--></ul>
+      </div>
+    </section>
+
+    <section id="talep" class="band" aria-labelledby="talep-baslik">
+      <div class="wrap split">
+        <div class="split__text">
+          <h2 id="talep-baslik">Randevu, servis ve teklif</h2>
+          <p>Kurulum günü ayarlamak, arızalı ürün bildirmek, fiyat sormak ya da çeyiz listenizi tek seferde göndermek için formu doldurun. Seçtiğiniz şube sizi arar.</p>
+          <p class="muted">Acil durumlar için: <a href="tel:+905462282345">0546 228 23 45</a></p>
+        </div>
+        <form class="request" id="talep-formu" novalidate>
+          <fieldset class="field">
+            <legend class="field__label">Ne için yazıyorsunuz?</legend>
+            <div class="segs segs--wrap"><!--@TALEP_TURLERI--></div>
+          </fieldset>
+          <div class="request__row">
+            <label class="field"><span class="field__label">Adınız soyadınız</span><input name="ad" autocomplete="name" required maxlength="80"></label>
+            <label class="field"><span class="field__label">Cep telefonunuz</span><input name="telefon" type="tel" inputmode="tel" autocomplete="tel" placeholder="05xx xxx xx xx" required></label>
+          </div>
+          <div class="request__row">
+            <label class="field"><span class="field__label">Şube</span>
+              <select name="sube" required><option value="">Şube seçin</option><!--@SUBE_SECENEKLERI--></select>
+            </label>
+            <label class="field" data-show-for="kurulum servis"><span class="field__label">Tercih ettiğiniz gün <span class="muted">(isteğe bağlı)</span></span><input name="tarih" type="date"></label>
+          </div>
+          <fieldset class="field" data-show-for="ceyiz" hidden>
+            <legend class="field__label">Listenizdeki ürünler</legend>
+            <div class="checks"><!--@CEYIZ--></div>
+          </fieldset>
+          <label class="field"><span class="field__label" id="mesaj-etiket">Mesajınız <span class="muted">(isteğe bağlı)</span></span><textarea name="mesaj" rows="3" maxlength="1000"></textarea></label>
+          <label class="hp" aria-hidden="true">Web siteniz<input name="website" tabindex="-1" autocomplete="off"></label>
+          <label class="check check--consent"><input type="checkbox" name="kvkk" required><span>Kişisel verilerimin talebimi yanıtlamak amacıyla işlenmesine ilişkin <a href="/kvkk.html" target="_blank">aydınlatma metnini</a> okudum.</span></label>
+          <p class="form-msg" id="talep-mesaj" role="status" aria-live="polite"></p>
+          <button class="btn btn--primary" type="submit">Talebi gönder</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="band band--grey brands" aria-labelledby="markalar-baslik">
+      <div class="wrap">
+        <h2 id="markalar-baslik" class="brands__title">Yetkili satıcısı olduğumuz markalar</h2>
+        <p class="brands__list">Altus, Vestel, Samsung, Uğur, Ferre, Philips, Arzum, Fakir, Arnica, Karaca, Taç, Acar, Cottonbox</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot__grid">
+      <div>
+        <img src="/images/logo.png" alt="Eltaş Mağazaları" width="150" height="69" class="foot__logo">
+        <p>Bilecik'in beş ilçesinde beyaz eşya, elektronik, züccaciye ve ev tekstili.</p>
+      </div>
+      <div>
+        <h2 class="foot__h">İletişim</h2>
+        <p><a href="tel:+905462282345">0546 228 23 45</a><br><a href="mailto:info@eltasmagazalari.com.tr">info@eltasmagazalari.com.tr</a><br>Gazipaşa, Dağıstanlı Sk. No:4, Bilecik</p>
+      </div>
+      <div>
+        <h2 class="foot__h">Takip edin</h2>
+        <p><a href="https://www.instagram.com/eltas_magazalari" target="_blank" rel="noopener">Instagram: @eltas_magazalari</a></p>
+        <p><a href="/kvkk.html">KVKK aydınlatma metni</a></p>
+      </div>
+    </div>
+    <p class="wrap foot__copy">© @YIL Eltaş Mağazaları</p>
+  </footer>
+
+  <a class="wa" href="https://wa.me/905462282345" target="_blank" rel="noopener" aria-label="WhatsApp'tan yazın">
+    <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M16.04 3C8.87 3 3.05 8.8 3.05 15.95c0 2.28.6 4.51 1.73 6.48L3 29l6.73-1.76a12.9 12.9 0 0 0 6.3 1.62h.01c7.16 0 12.98-5.8 12.98-12.95C29.02 8.8 23.2 3 16.04 3Zm5.92 15.65c-.32-.16-1.9-.94-2.2-1.05-.29-.1-.5-.16-.72.16-.21.32-.83 1.05-1.02 1.27-.19.21-.38.24-.7.08-.32-.16-1.36-.5-2.59-1.59-.96-.85-1.6-1.9-1.79-2.22-.19-.32-.02-.49.14-.65.14-.14.32-.38.48-.57.16-.19.21-.32.32-.54.11-.21.05-.4-.03-.57-.08-.16-.72-1.73-.99-2.37-.26-.62-.53-.54-.72-.55h-.62c-.21 0-.56.08-.85.4-.29.32-1.12 1.1-1.12 2.68 0 1.58 1.15 3.1 1.31 3.31.16.21 2.26 3.45 5.48 4.84.77.33 1.37.53 1.84.68.77.24 1.47.21 2.02.13.62-.09 1.9-.78 2.17-1.53.27-.75.27-1.39.19-1.53-.08-.13-.29-.21-.62-.38Z"/></svg>
+    <span>WhatsApp</span>
+  </a>
+
+  <script src="/js/site.js" defer></script>
+</body>
+</html>

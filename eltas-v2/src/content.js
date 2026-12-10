@@ -1,0 +1,54 @@
+'use strict';
+const { db, getSetting, todayTR } = require('./db');
+
+const CATEGORIES = {
+  'beyaz-esya': 'Beyaz eşya',
+  'elektronik': 'Televizyon ve elektronik',
+  'kucuk-ev-aletleri': 'Küçük ev aletleri',
+  'zuccaciye': 'Züccaciye',
+  'ev-tekstili': 'Ev tekstili',
+  'ceyiz': 'Çeyiz paketi',
+};
+
+const REQUEST_TYPES = {
+  kurulum: 'Kurulum randevusu',
+  servis: 'Servis veya arıza',
+  teklif: 'Fiyat teklifi',
+  ceyiz: 'Çeyiz listesi',
+};
+
+const REQUEST_STATUSES = { yeni: 'Yeni', arandi: 'Arandı', tamamlandi: 'Tamamlandı', iptal: 'İptal' };
+
+const CEYIZ_ITEMS = [
+  'Buzdolabı', 'Çamaşır makinesi', 'Bulaşık makinesi', 'Ankastre set', 'Televizyon', 'Süpürge',
+  'Ütü', 'Kahve makinesi', 'Tost makinesi', 'Yemek takımı', 'Tencere seti', 'Çatal kaşık seti',
+  'Bardak seti', 'Nevresim takımı', 'Havlu seti', 'Battaniye / yorgan',
+];
+
+function branches() {
+  return db.prepare('SELECT slug, name, address, maps_query, phone, hours, note FROM branches ORDER BY sort').all()
+    .map((b) => ({ ...b, hours: JSON.parse(b.hours) }));
+}
+function branchSlugs() { return branches().map((b) => b.slug); }
+
+function rowToCampaign(r) {
+  return { ...r, branches: JSON.parse(r.branches), featured: !!r.featured };
+}
+
+/** Yayında olan ve tarihi geçerli kampanyalar (Türkiye saatine göre) */
+function liveCampaigns() {
+  const today = todayTR();
+  return db.prepare(`SELECT * FROM campaigns WHERE status = 'yayinda' AND starts_on <= ? AND ends_on >= ?
+                     ORDER BY featured DESC, ends_on ASC, id DESC`).all(today, today).map(rowToCampaign);
+}
+
+function installmentRates() { return getSetting('taksit_oranlari'); }
+
+/** Aylık taksit tutarı (kuruş). Oran tablosunda yoksa null. */
+function monthlyPayment(priceKurus, months, rates = installmentRates()) {
+  if (!months || !(String(months) in rates)) return null;
+  const total = priceKurus * (1 + Number(rates[months]) / 100);
+  return Math.ceil(total / months / 100) * 100; // tam liraya yuvarla
+}
+
+module.exports = { CATEGORIES, REQUEST_TYPES, REQUEST_STATUSES, CEYIZ_ITEMS, branches, branchSlugs, liveCampaigns, rowToCampaign, installmentRates, monthlyPayment };

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Yönetim girişi | Eltaş Mağazaları</title>
+  <link rel="stylesheet" href="/yonetim/static/css/admin.css">
+</head>
+<body class="admin">
+  <main class="login">
+    <div class="login__card">
+      <img src="/images/logo.png" alt="Eltaş Mağazaları" width="121" height="56">
+      <section id="adim-parola">
+        <h1>Yönetim paneli</h1>
+        <p class="muted">Kampanyaları, talepleri ve şube bilgilerini buradan yönetirsiniz.</p>
+        <form id="giris-formu" novalidate>
+          <label class="field"><span class="field__label">Kullanıcı adı</span><input name="kullanici" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+          <label class="field"><span class="field__label">Parola</span><input name="parola" type="password" autocomplete="current-password" required></label>
+          <p class="form-msg is-error" id="giris-hata" role="alert"></p>
+          <button class="btn btn--primary" type="submit">Giriş yap</button>
+        </form>
+      </section>
+      <section id="adim-kod" hidden>
+        <h1>Doğrulama kodu</h1>
+        <p class="muted">Telefonunuzdaki doğrulama uygulamasında görünen 6 haneli kodu girin.</p>
+        <form id="kod-formu" novalidate>
+          <label class="field"><span class="sr">Doğrulama kodu</span><input name="kod" class="code-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\d{6}" required></label>
+          <p class="form-msg is-error" id="kod-hata" role="alert"></p>
+          <button class="btn btn--primary" type="submit">Doğrula ve gir</button>
+        </form>
+      </section>
+      <p class="login__foot">Bu alan yalnızca Eltaş personeli içindir. Tüm girişler kayıt altına alınır.</p>
+    </div>
+  </main>
+  <script src="/yonetim/static/js/login.js" defer></script>
+</body>
+</html>

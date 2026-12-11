@@ -9,6 +9,12 @@ const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 
 const tl = (kurus) => new Intl.NumberFormat('tr-TR', { minimumFractionDigits: kurus % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(kurus / 100) + ' ₺';
 const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+// +905462282345 -> 0546 228 23 45
+const phoneTR = (p) => {
+  let d = String(p).replace(/\D/g, '');
+  if (d.startsWith('90') && d.length === 12) d = '0' + d.slice(2);
+  return d.length === 11 ? `${d.slice(0, 4)} ${d.slice(4, 7)} ${d.slice(7, 9)} ${d.slice(9)}` : String(p);
+};
 const trDate = (iso) => { const [, m, d] = iso.split('-').map(Number); return `${d} ${AYLAR[m - 1]}`; };
 
 function branchLabel(slugs, all) {
@@ -24,55 +30,68 @@ const senetText = (c, rates) => {
   const monthly = monthlyPayment(c.new_price, c.installment_months, rates);
   return monthly ? `Senetle ${c.installment_months} × ${tl(monthly)}` : `Senetle ${c.installment_months} ay taksit`;
 };
+// Panelden yüklenen ürün görselleri genelde beyaz zeminli: kırpmadan, zemine oturtarak göster.
+const imageOf = (c) => ({ src: c.image_path || CATEGORY_IMAGES[c.category], fit: c.image_path && c.image_path.startsWith('/uploads/') ? 'contain' : 'cover' });
 
-/** Giriş bölümündeki asılı fiyat etiketi (vitrin) */
-function heroTag(c, all, rates) {
+/** Giriş: haftanın kampanyası */
+function heroFeature(c, all, rates) {
   const off = discountOf(c);
   const senet = senetText(c, rates);
+  const img = imageOf(c);
   return `
-<a class="tag" href="#kampanyalar" aria-label="${esc(`${c.brand} ${c.title}, ${tl(c.new_price)}`)}">
-  <span class="tag__hole" aria-hidden="true"></span>
-  <span class="tag__brand">${esc(c.brand)}</span>
-  <span class="tag__title">${esc(c.title)}</span>
-  <span class="tag__price">${c.old_price ? `<s>${tl(c.old_price)}</s>` : ''}<strong>${tl(c.new_price)}</strong></span>
-  ${senet ? `<span class="tag__senet">${esc(senet)}</span>` : ''}
-  <span class="tag__meta">${off >= 5 ? `%${off} indirim, ` : ''}son gün ${trDate(c.ends_on)}</span>
-</a>`;
+<div class="hero__text">
+  <p class="hero__kicker">Haftanın kampanyası</p>
+  <p class="hero__brand">${esc(c.brand)}</p>
+  <h2 class="hero__title">${esc(c.title)}</h2>
+  ${c.description ? `<p class="hero__desc">${esc(c.description)}</p>` : ''}
+  <p class="hero__price"><strong>${tl(c.new_price)}</strong>${c.old_price ? `<s aria-label="Eski fiyat">${tl(c.old_price)}</s>` : ''}</p>
+  <p class="hero__terms">${senet ? `${esc(senet)}. ` : ''}Son gün ${trDate(c.ends_on)}, ${esc(branchLabel(c.branches, all).toLocaleLowerCase('tr'))}.</p>
+  <div class="hero__actions">
+    <a class="btn btn--primary" href="#kampanyalar">Tüm kampanyalar</a>
+    <a class="btn btn--line" href="#talep" data-talep-tur="teklif">Fiyat ve stok sorun</a>
+  </div>
+</div>
+<figure class="hero__media" data-fit="${img.fit}">
+  <img src="${esc(img.src)}" alt="" width="1200" height="900" fetchpriority="high">
+  ${off >= 5 ? `<span class="hero__off">%${off} indirim</span>` : ''}
+</figure>`;
+}
+
+function heroFallback() {
+  return `
+<div class="hero__text">
+  <p class="hero__kicker">Eltaş Mağazaları</p>
+  <h2 class="hero__title">Evinize ne gerekiyorsa, Bilecik'in beş ilçesinde.</h2>
+  <p class="hero__desc">Beyaz eşya, elektronik, züccaciye ve çeyiz. Senetle taksit, ücretsiz kurulum, hızlı teslimat.</p>
+  <div class="hero__actions">
+    <a class="btn btn--primary" href="#magazalar">Mağazanızı bulun</a>
+    <a class="btn btn--line" href="#talep">Bize ulaşın</a>
+  </div>
+</div>
+<figure class="hero__media" data-fit="cover"><img src="/images/foto/hero-mutfak.webp" alt="" width="1200" height="900" fetchpriority="high"></figure>`;
 }
 
 /** Kampanya kartı */
 function dealCard(c, all, rates) {
   const off = discountOf(c);
   const senet = senetText(c, rates);
-  const img = c.image_path || CATEGORY_IMAGES[c.category];
+  const img = imageOf(c);
   return `
 <article class="deal" data-branches="${esc(branchAttr(c, all))}" data-category="${esc(c.category)}">
-  <div class="deal__media">
-    <img src="${esc(img)}" alt="" loading="lazy" width="480" height="360">
+  <div class="deal__media" data-fit="${img.fit}">
+    <img src="${esc(img.src)}" alt="" loading="lazy" width="600" height="600">
     ${off >= 5 ? `<span class="deal__off">%${off}</span>` : ''}
   </div>
-  <div class="deal__body">
-    <p class="deal__brand">${esc(c.brand)}<span>${esc(CATEGORIES[c.category] || '')}</span></p>
-    <h3 class="deal__title">${esc(c.title)}</h3>
-    ${c.description ? `<p class="deal__desc">${esc(c.description)}</p>` : ''}
-    <p class="deal__price">${c.old_price ? `<s aria-label="Eski fiyat">${tl(c.old_price)}</s>` : ''}<strong>${tl(c.new_price)}</strong></p>
-    ${senet ? `<p class="deal__senet">${esc(senet)}</p>` : ''}
-    <p class="deal__meta"><span>Son gün ${trDate(c.ends_on)}</span><span>${esc(branchLabel(c.branches, all))}</span></p>
-  </div>
+  <p class="deal__brand">${esc(c.brand)}</p>
+  <h3 class="deal__title">${esc(c.title)}</h3>
+  ${c.description ? `<p class="deal__desc">${esc(c.description)}</p>` : ''}
+  <p class="deal__price"><strong>${tl(c.new_price)}</strong>${c.old_price ? `<s aria-label="Eski fiyat">${tl(c.old_price)}</s>` : ''}</p>
+  ${senet ? `<p class="deal__senet">${esc(senet)}</p>` : ''}
+  <p class="deal__meta">Son gün ${trDate(c.ends_on)}. ${esc(branchLabel(c.branches, all))}</p>
 </article>`;
 }
 
-function categoryBubble([slug, name], counts) {
-  const n = counts[slug] || 0;
-  return `
-<li><button type="button" class="bubble" data-category="${esc(slug)}" aria-pressed="false">
-  <span class="bubble__img"><img src="${esc(CATEGORY_IMAGES[slug])}" alt="" loading="lazy" width="160" height="160"></span>
-  <span class="bubble__name">${esc(name)}</span>
-  <span class="bubble__count">${n ? `${n} kampanya` : 'Mağazada'}</span>
-</button></li>`;
-}
-
-function storeCard(b) {
+function storeRow(b) {
   const dir = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(b.maps_query);
   const tel = b.phone.replace(/[^\d+]/g, '');
   const days = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
@@ -86,13 +105,17 @@ function storeCard(b) {
     <h3 class="store__name">${esc(b.name)}</h3>
     <span class="store__status" aria-live="polite"></span>
   </div>
-  <p class="store__address">${esc(b.address)}</p>
-  <p class="store__today"></p>
-  ${b.note ? `<p class="store__note">${esc(b.note)}</p>` : ''}
-  <details class="store__hours"><summary>Haftalık çalışma saatleri</summary><table>${rows}</table></details>
+  <div class="store__info">
+    <p class="store__address">${esc(b.address)}</p>
+    ${b.note ? `<p class="store__note">${esc(b.note)}</p>` : ''}
+  </div>
+  <div class="store__time">
+    <p class="store__today"></p>
+    <details class="store__hours"><summary>Haftalık saatler</summary><table>${rows}</table></details>
+  </div>
   <div class="store__actions">
-    <a class="btn btn--soft btn--sm" href="${esc(dir)}" target="_blank" rel="noopener">Yol tarifi al</a>
-    <a class="btn btn--line btn--sm" href="tel:${esc(tel)}">Şubeyi ara</a>
+    <a class="btn btn--line btn--sm" href="${esc(dir)}" target="_blank" rel="noopener">Yol tarifi</a>
+    <a class="btn btn--line btn--sm" href="tel:${esc(tel)}">${esc(phoneTR(b.phone))}</a>
   </div>
 </li>`;
 }
@@ -114,12 +137,10 @@ function renderHome() {
 
   const announcement = duyuru.aktif && duyuru.metin
     ? `<div class="announce" role="note"><div class="wrap">${esc(duyuru.metin)}</div></div>` : '';
-  const showcase = featured
-    ? heroTag(featured, all, rates)
-    : '<p class="showcase__empty">Yeni kampanyalar çok yakında burada.</p>';
 
-  const branchChips = all.map((b) => `<button type="button" class="chip" data-branch="${esc(b.slug)}" aria-pressed="false">${esc(b.name)}</button>`).join('');
-  const categoryOptions = Object.entries(CATEGORIES).map(([k, v]) => `<option value="${esc(k)}">${esc(v)}</option>`).join('');
+  const tabs = [`<button type="button" class="cat-tab" data-category="" aria-pressed="true">Tümü<span>${campaigns.length}</span></button>`]
+    .concat(Object.entries(CATEGORIES).map(([slug, name]) =>
+      `<button type="button" class="cat-tab" data-category="${esc(slug)}" aria-pressed="false">${esc(name)}<span>${counts[slug] || 0}</span></button>`)).join('');
   const branchOptions = all.map((b) => `<option value="${esc(b.slug)}">${esc(b.name)}</option>`).join('');
   const typeRadios = Object.entries(REQUEST_TYPES).map(([k, v], i) =>
     `<label class="seg"><input type="radio" name="tur" value="${esc(k)}"${i === 0 ? ' checked' : ''}><span>${esc(v)}</span></label>`).join('');
@@ -129,13 +150,12 @@ function renderHome() {
 
   return template()
     .replace('<!--@DUYURU-->', announcement)
-    .replace('<!--@VITRIN-->', showcase)
-    .replace('<!--@KATEGORI_BALONLARI-->', Object.entries(CATEGORIES).map((e) => categoryBubble(e, counts)).join(''))
+    .replace('<!--@VITRIN-->', featured ? heroFeature(featured, all, rates) : heroFallback())
+    .replace('<!--@KATEGORI_SEKMELERI-->', tabs)
     .replace('<!--@KAMPANYA_SAYISI-->', String(campaigns.length))
     .replace('<!--@KAMPANYALAR-->', campaigns.map((c) => dealCard(c, all, rates)).join(''))
-    .replace('<!--@SUBE_FILTRELERI-->', branchChips)
-    .replace('<!--@KATEGORILER-->', categoryOptions)
-    .replace('<!--@SUBELER-->', all.map(storeCard).join(''))
+    .replace('<!--@SUBE_FILTRELERI-->', branchOptions)
+    .replace('<!--@SUBELER-->', all.map(storeRow).join(''))
     .replace('<!--@SUBE_SECENEKLERI-->', branchOptions)
     .replace('<!--@TALEP_TURLERI-->', typeRadios)
     .replace('<!--@CEYIZ-->', ceyiz)

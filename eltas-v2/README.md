@@ -7,14 +7,14 @@ Mevcut statik sitenin yerine önerilen yeni sürüm: yönetilebilir kampanyalar,
 ## Neler var?
 
 **Sitede (müşteri tarafı)**
-- **Vitrin etiketi:** Öne çıkan kampanya, giriş bölümünde iple asılı bir fiyat etiketi olarak gösterilir.
-- **Kategori balonları ve kampanya kartları:** Fotoğraflı yuvarlak kategoriler tıklanınca kampanyaları süzer. Şube çipleri ve kategori seçimi birlikte çalışır. Kartta indirim çıkartması, senetle aylık tutar ve son gün yer alır.
+- **Haftanın kampanyası:** Panelde "vitrin" işaretlenen kampanya, sayfanın girişinde büyük ürün görseli, fiyat, eski fiyat ve senetle aylık tutarla gösterilir.
+- **Kategori sekmeleri ve kampanya ızgarası:** Sekmeler (her birinde kampanya sayısıyla) ve şube seçimi birlikte çalışır. Kartta indirim oranı, fiyat, senetle aylık tutar ve son gün yer alır.
 - **Kampanyalar panelden gelir:** Başlangıç ve bitiş tarihine göre sitede kendiliğinden görünür ve kalkar. Kampanyalar sunucuda HTML olarak basıldığı için Google'da da görünür.
 - **Senetle taksit hesaplayıcı:** Fiyat yazılır, vade seçilir, aylık tutar görünür. Vade oranlarını mağaza panelden girer. Kredi kartı istemeden satış Eltaş'ın en güçlü farkı.
 - **Şu an açık mı?** Her şube için Türkiye saatine göre canlı "açık / kapalı, yarın 09:00'da açılıyor" bilgisi. Beş Google Maps iframe'i yerine tek tıkla yol tarifi, böylece sayfa çok daha hızlı açılır.
 - **Randevu, servis, teklif ve çeyiz listesi formu:** Talep seçilen şubeye düşer. Çeyiz listesinde müşteri ürünleri işaretler, mağaza tek seferde toplu fiyat verir.
 - **Duyuru bandı:** Bayram saatleri gibi kısa haberler için panelden açılıp kapatılır.
-- **Çeyiz bölümü, hizmet kartları (kurulum, teslimat, servis) ve müşteri yorumları.** Hizmet kartlarındaki bağlantılar formu doğru talep türüyle açar.
+- **Çeyiz bölümü (üç adımda liste), hizmetler (kurulum, mağazalar, servis) ve müşteri yorumları.** Hizmet bağlantıları formu doğru talep türüyle açar.
 - KVKK onay kutusu ve aydınlatma metni taslağı (hukukçuya onaylatılmalı). Fontlar Google'a gitmeden siteden sunulur.
 
 **Yönetim panelinde** (`/yonetim`)
@@ -27,12 +27,13 @@ Mevcut statik sitenin yerine önerilen yeni sürüm: yönetilebilir kampanyalar,
 
 ## Tasarım
 
-Hedef, beyaz eşya ve ev ürünleri satan yurt dışı perakendecilerin (Coolblue, Elkjøp, MADE, Bosch Home, English Home, Karaca) ortak dilini Eltaş'a uyarlamaktı: fotoğraf ağırlıklı, yumuşak köşeli, sakin ama sıcak.
+Yön: Dyson, Bosch Home, Apple ve Coolblue gibi markaların sade, ürünü öne çıkaran perakende dili. Süs yok; düzeni ızgara, ince çizgiler ve büyük ürün görselleri kuruyor.
 
-- **Renk:** Beyaz zemin ve nötr açık gri bölümler. Eltaş kırmızısı (`#D7191F`) yalnızca ana butonda ve fiyatta kullanılır, böylece fiyat hep ilk bakılan yer olur. Çeyiz ve vitrin için pudra pembesi, indirim çıkartması için sarı.
-- **Yazı:** Başlıklarda Fraunces (yuvarlak hatlı, sıcak bir serif), metin ve arayüzde Figtree. İkisi de siteden sunulur, Google Fonts'a istek gitmez.
-- **Biçim:** 20–28 px yuvarlatılmış fotoğraf ve kartlar, hap biçimli butonlar, yalnızca havada duran öğelerde (kart, etiket) yumuşak gölge.
-- **Hareket:** Sayfa açılırken tek bir hareket var: fotoğraf yerine oturur, başlık kartı yükselir, fiyat etiketi sallanıp durur. "Hareketi azalt" ayarı açık olan cihazlarda kapalıdır.
+- **Yazı:** Tek aile, Instrument Sans (değişken genişlik). Başlıklar biraz daraltılmış ve sıkı aralıklı, metin normal genişlikte. Font siteden sunulur, Google Fonts'a istek gitmez (SIL Open Font License, `public/fonts/instrument-sans-OFL.txt`).
+- **Renk:** Siyah, beyaz ve sıcak açık gri. Eltaş kırmızısı (`#D7191F`) yalnızca indirim oranında ve üstteki "Bize ulaşın" butonunda; ana butonlar siyah. Senetle taksit bölümü koyu zeminde, sayfanın tek koyu bölümü.
+- **Biçim:** 6–8 px köşeler, gölge yerine 1 px çizgiler, kart yerine satır düzeni (mağazalar, iletişim bilgileri).
+- **Ürün görselleri:** Panelden yüklenen görseller beyaz fonlu ürün fotoğrafı (distribütör görseli) varsayılır; gri kutunun içinde kırpılmadan, boşluklu ve fona karışarak gösterilir. Diğer görseller kutuyu doldurur.
+- **Hareket:** Yalnızca sayfa açılırken giriş görseli ve metni yerine oturur. "Hareketi azalt" ayarı açık cihazlarda kapalıdır.
 - **Teknoloji:** Çerçeve kullanılmadı; sunucuda basılan HTML, tek CSS dosyası ve küçük bir JS dosyası. Sayfa hızlı açılır, sıkı içerik güvenliği politikası (CSP) korunur.
 
 ### Fotoğraflar
@@ -49,9 +50,6 @@ Hedef, beyaz eşya ve ev ürünleri satan yurt dışı perakendecilerin (Coolblu
 | `kat-ev-tekstili.webp` | [book in bedroom](https://burst.shopifycdn.com/photos/book-in-bedroom.jpg) |
 | `kat-ceyiz.webp` | [folded dusty blue and pink towels](https://burst.shopifycdn.com/photos/folded-dusty-blue-and-pink-towels.jpg) |
 | `ceyiz-sofra.webp` | [celebration table](https://burst.shopifycdn.com/photos/celebration-table.jpg) |
-| `hizmet-teslimat.webp` | [receiving shipping box](https://burst.shopifycdn.com/photos/receiving-shipping-box.jpg) |
-| `hizmet-kurulum.webp` | [tools for carpentry](https://burst.shopifycdn.com/photos/tools-for-carpentry.jpg) |
-| `hizmet-servis.webp` | [stainless steel washing machine door](https://burst.shopifycdn.com/photos/stainless-steel-washing-machine-door.jpg) |
 | `urun-buzdolabi.webp` | [bright modern kitchen](https://burst.shopifycdn.com/photos/bright-modern-kitchen.jpg) |
 | `urun-ankastre.webp` | [kitchen counter and cabinets](https://burst.shopifycdn.com/photos/kitchen-counter-and-cabinets.jpg) |
 
@@ -106,4 +104,4 @@ npm start
 - Eski sayfaların (blog, kılavuzlar, şube sayfaları) bu tasarıma taşınması.
 - Yeni talep gelince şube telefonuna SMS veya WhatsApp bildirimi.
 - Kurulum ekibi için günlük teslimat ve kurulum listesi.
-- Kampanya bitince Instagram için hazır görsel üretimi (etiket tasarımından).
+- Kampanya için Instagram'a hazır görsel üretimi (kart tasarımından).

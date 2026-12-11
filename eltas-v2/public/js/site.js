@@ -15,44 +15,27 @@
     $$('a', nav).forEach((a) => a.addEventListener('click', () => { nav.classList.remove('is-open'); menuBtn.setAttribute('aria-expanded', 'false'); }));
   }
 
-  /* Üst çubuk: kaydırınca ince çizgi */
-  const top = $('.top');
-  if (top) {
-    const onScroll = () => top.classList.toggle('is-scrolled', window.scrollY > 8);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-  }
-
-  /* Kampanya süzgeci: şube çipleri, kategori seçimi ve kategori balonları birlikte çalışır */
+  /* Kampanya süzgeci: kategori sekmeleri ve şube seçimi birlikte çalışır */
   const list = $('#kampanya-listesi');
   if (list) {
-    const chips = $$('.filters .chip');
-    const bubbles = $$('.bubble');
-    const catSel = $('#kategori-filtre');
+    const tabs = $$('.cat-tab');
+    const branchSel = $('#sube-filtre');
     const counter = $('#kampanya-sayac');
     const empty = $('#kampanya-bos');
-    let branch = '';
+    let category = '';
     const apply = () => {
+      const branch = branchSel.value;
       let shown = 0;
       $$('.deal', list).forEach((d) => {
-        const ok = (!branch || d.dataset.branches.split(' ').includes(branch)) && (!catSel.value || d.dataset.category === catSel.value);
+        const ok = (!branch || d.dataset.branches.split(' ').includes(branch)) && (!category || d.dataset.category === category);
         d.hidden = !ok; if (ok) shown++;
       });
-      bubbles.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.category === catSel.value)));
+      tabs.forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.category === category)));
       counter.textContent = shown;
       empty.hidden = shown > 0;
     };
-    chips.forEach((c) => c.addEventListener('click', () => {
-      branch = c.dataset.branch;
-      chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
-      apply();
-    }));
-    bubbles.forEach((b) => b.addEventListener('click', () => {
-      catSel.value = catSel.value === b.dataset.category ? '' : b.dataset.category;
-      apply();
-      $('#kampanyalar').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    }));
-    catSel.addEventListener('change', apply);
+    tabs.forEach((t) => t.addEventListener('click', () => { category = t.dataset.category; apply(); }));
+    branchSel.addEventListener('change', apply);
     apply();
   }
 
@@ -61,7 +44,7 @@
   if (quotes) {
     $$('[data-scroll]').forEach((btn) => btn.addEventListener('click', () => {
       const card = quotes.firstElementChild;
-      const step = card ? card.getBoundingClientRect().width + 20 : 320;
+      const step = card ? card.getBoundingClientRect().width + 32 : 320;
       quotes.scrollBy({ left: step * Number(btn.dataset.scroll), behavior: 'smooth' });
     }));
   }
@@ -81,8 +64,8 @@
       const rate = Number(rates[months] || 0);
       const total = price * (1 + rate / 100);
       const monthly = Math.ceil(total / months);
-      outMonthly.textContent = `${months} × ${tl(monthly)}`;
-      outDetail.textContent = rate > 0 ? `Toplam ${tl(monthly * months)}, vade farkı %${String(rate).replace('.', ',')}` : `Toplam ${tl(monthly * months)}, vade farksız`;
+      outMonthly.textContent = tl(monthly);
+      outDetail.textContent = `${months} ay boyunca. Toplam ${tl(monthly * months)}, ` + (rate > 0 ? `vade farkı %${String(rate).replace('.', ',')}.` : 'vade farksız.');
     };
     priceIn.addEventListener('input', () => {
       const digits = priceIn.value.replace(/\D/g, '').slice(0, 8);

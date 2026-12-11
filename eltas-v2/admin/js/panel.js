@@ -134,7 +134,7 @@
     const addBtn = h('button', { class: 'btn btn--primary', type: 'button', onclick: () => openCampaign() }, 'Kampanya ekle');
     view.replaceChildren(head('Kampanyalar', 'Yayındaki kampanyalar, başlangıç ve bitiş tarihlerine göre sitede otomatik görünür ve kalkar.', addBtn));
     if (!list.length) {
-      view.append(h('div', { class: 'panel empty-state' }, h('strong', {}, 'Henüz kampanya yok'), 'İlk kampanyanızı ekleyin; ana sayfadaki vitrin etiketinde ve kampanya listesinde görünsün.'));
+      view.append(h('div', { class: 'panel empty-state' }, h('strong', {}, 'Henüz kampanya yok'), 'İlk kampanyanızı ekleyin; ana sayfanın girişinde ve kampanya listesinde görünsün.'));
       return;
     }
     view.append(h('div', { class: 'panel table-wrap' }, h('table', { class: 'data' },
@@ -187,7 +187,7 @@
       h('fieldset', { class: 'field' }, h('legend', { class: 'field__label' }, 'Hangi şubelerde geçerli?'), branchChecks, h('input', { type: 'hidden', name: 'subelerAlan' })),
       field('Görsel', h('input', { name: 'gorsel', type: 'file', accept: 'image/jpeg,image/png,image/webp' }), c?.image_path ? 'Yeni görsel seçerseniz eskisinin yerini alır.' : 'İsteğe bağlı. JPG, PNG veya WEBP, en fazla 2 MB.'),
       c?.image_path ? h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'gorselKaldir', value: '1' }), h('span', {}, 'Mevcut görseli kaldır')) : null,
-      h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'vitrin', checked: !!c?.featured }), h('span', {}, 'Ana sayfadaki büyük vitrin etiketinde göster')),
+      h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'vitrin', checked: !!c?.featured }), h('span', {}, 'Ana sayfanın girişinde "Haftanın kampanyası" olarak göster')),
       h('fieldset', { class: 'field' }, h('legend', { class: 'field__label' }, 'Durum'),
         h('div', { class: 'segs' },
           h('label', { class: 'seg' }, h('input', { type: 'radio', name: 'durum', value: 'yayinda', checked: !c || c.status === 'yayinda' }), h('span', {}, 'Yayınla')),
@@ -210,17 +210,18 @@
       const img = previewUrl || (keepOld ? c.image_path : me.sabitler.kategoriGorselleri[f.get('kategori')]);
       const rates = me.sabitler.taksitOranlari || {};
       const monthly = months && price && rates[months] != null ? Math.ceil((price * (1 + Number(rates[months]) / 100)) / months / 100) * 100 : null;
+      const fit = previewUrl || (keepOld && c.image_path.startsWith('/uploads/')) ? 'contain' : 'cover';
+      const where = sel.length === me.sabitler.subeler.length ? 'Tüm şubelerde' : sel.map(branchName).join(', ');
       preview.replaceChildren(h('article', { class: 'deal' },
-        h('div', { class: 'deal__media' },
+        h('div', { class: 'deal__media', 'data-fit': fit },
           h('img', { src: img, alt: '' }),
           off >= 5 ? h('span', { class: 'deal__off' }, `%${off}`) : null),
-        h('div', { class: 'deal__body' },
-          h('p', { class: 'deal__brand' }, f.get('marka') || 'Marka', h('span', {}, me.sabitler.kategoriler[f.get('kategori')])),
-          h('h3', { class: 'deal__title' }, f.get('baslik') || 'Kampanya başlığı'),
-          f.get('aciklama') ? h('p', { class: 'deal__desc' }, f.get('aciklama')) : null,
-          h('p', { class: 'deal__price' }, old ? h('s', {}, tl(old)) : null, h('strong', {}, price ? tl(price) : '0 ₺')),
-          months ? h('p', { class: 'deal__senet' }, monthly ? `Senetle ${months} × ${tl(monthly)}` : `Senetle ${months} ay taksit`) : null,
-          h('p', { class: 'deal__meta' }, h('span', {}, `Son gün ${d(f.get('bitis'))}`), h('span', {}, sel.length === me.sabitler.subeler.length ? 'Tüm şubelerde' : sel.map(branchName).join(', '))))));
+        h('p', { class: 'deal__brand' }, f.get('marka') || 'Marka'),
+        h('h3', { class: 'deal__title' }, f.get('baslik') || 'Kampanya başlığı'),
+        f.get('aciklama') ? h('p', { class: 'deal__desc' }, f.get('aciklama')) : null,
+        h('p', { class: 'deal__price' }, h('strong', {}, price ? tl(price) : '0 ₺'), old ? h('s', {}, tl(old)) : null),
+        months ? h('p', { class: 'deal__senet' }, monthly ? `Senetle ${months} × ${tl(monthly)}` : `Senetle ${months} ay taksit`) : null,
+        h('p', { class: 'deal__meta' }, `Son gün ${d(f.get('bitis'))}. ${where}`)));
     };
     form.addEventListener('input', renderPreview);
     form.addEventListener('change', renderPreview);
@@ -340,7 +341,7 @@
     drawRows();
     const tForm = h('form', { class: 'panel', novalidate: true },
       h('h2', {}, 'Senetli satış vade oranları'),
-      h('p', { class: 'muted' }, 'Sitedeki taksit hesaplayıcısı ve kampanya etiketlerindeki aylık tutar bu oranlarla hesaplanır.' + (isAdmin() ? '' : ' Oranları yalnızca yönetici değiştirebilir.')),
+      h('p', { class: 'muted' }, 'Sitedeki taksit hesaplayıcısı ve kampanya kartlarındaki aylık tutar bu oranlarla hesaplanır.' + (isAdmin() ? '' : ' Oranları yalnızca yönetici değiştirebilir.')),
       box,
       isAdmin() ? h('div', { class: 'dlg__actions' },
         h('button', { class: 'btn btn--plain', type: 'button', onclick: () => { rows.push({ m: '', r: '' }); drawRows(); } }, 'Vade ekle'),

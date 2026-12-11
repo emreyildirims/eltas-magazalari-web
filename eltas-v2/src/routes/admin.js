@@ -8,7 +8,7 @@ const QRCode = require('qrcode');
 const { db, getSetting, setSetting, audit, todayTR } = require('../db');
 const v = require('../validate');
 const sec = require('../security');
-const { CATEGORIES, REQUEST_TYPES, REQUEST_STATUSES, branchSlugs, branches, rowToCampaign } = require('../content');
+const { CATEGORIES, CATEGORY_IMAGES, installmentRates, REQUEST_TYPES, REQUEST_STATUSES, branchSlugs, branches, rowToCampaign } = require('../content');
 
 const router = express.Router();
 const ADMIN_DIR = path.join(__dirname, '..', '..', 'admin');
@@ -139,7 +139,7 @@ router.get('/api/ben', requireAuth, (req, res) => {
   res.json({
     kullanici: s.username, ad: s.display_name, rol: s.role, sube: s.branch,
     ikiAdim: !!s.totp_enabled, sifreDegistir: !!s.must_change_password, csrf: s.csrf_token,
-    sabitler: { kategoriler: CATEGORIES, talepTurleri: REQUEST_TYPES, talepDurumlari: REQUEST_STATUSES, subeler: branches().map((b) => ({ slug: b.slug, ad: b.name })) },
+    sabitler: { kategoriler: CATEGORIES, kategoriGorselleri: CATEGORY_IMAGES, taksitOranlari: installmentRates(), talepTurleri: REQUEST_TYPES, talepDurumlari: REQUEST_STATUSES, subeler: branches().map((b) => ({ slug: b.slug, ad: b.name })) },
   });
 });
 

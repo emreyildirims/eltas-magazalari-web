@@ -6,7 +6,9 @@
   <title>Eltaş Mağazaları | Bilecik'te beyaz eşya, elektronik, züccaciye ve çeyiz</title>
   <meta name="description" content="Bilecik Merkez, Bozüyük, Osmaneli, Gölpazarı ve Söğüt'te 5 mağaza. Güncel kampanyalar, senetle taksitli satış, ücretsiz kurulum ve hızlı teslimat.">
   <meta name="theme-color" content="#ffffff">
-  <link rel="preload" href="/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/fraunces-latin-full-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/images/foto/hero-mutfak.webp" as="image">
   <link rel="stylesheet" href="/css/site.css">
   <link rel="icon" href="/images/logo.png">
 </head>
@@ -14,45 +16,72 @@
   <a class="skip" href="#icerik">İçeriğe geç</a>
   <!--@DUYURU-->
 
+  <div class="promise">
+    <ul class="wrap promise__list">
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v10H3z"/><path d="M7 7V5h10v2M7 12h4"/></svg>Kredi kartı olmadan senetle taksit</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>Tüm şubelerde ücretsiz kurulum</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.5"/><circle cx="17" cy="17.5" r="1.5"/></svg>Bilecik ve ilçelerine teslimat</li>
+      <li class="promise__phone"><a href="tel:+905462282345">0546 228 23 45</a></li>
+    </ul>
+  </div>
+
   <header class="top">
     <div class="wrap top__inner">
-      <a href="/" class="top__logo"><img src="/images/logo.png" alt="Eltaş Mağazaları" width="173" height="80"></a>
-      <button class="top__menu" type="button" aria-expanded="false" aria-controls="ana-menu">Menü</button>
+      <a href="/" class="top__logo"><img src="/images/logo.png" alt="Eltaş Mağazaları" width="156" height="72"></a>
+      <button class="top__menu" type="button" aria-expanded="false" aria-controls="ana-menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menü</span>
+      </button>
       <nav id="ana-menu" class="top__nav" aria-label="Ana menü">
         <a href="#kampanyalar">Kampanyalar</a>
+        <a href="#ceyiz">Çeyiz</a>
         <a href="#taksit">Taksit hesapla</a>
-        <a href="#subeler">Şubeler</a>
-        <a href="#talep">Randevu ve teklif</a>
+        <a href="#magazalar">Mağazalar</a>
+        <a href="#talep">Randevu ve servis</a>
       </nav>
-      <a class="top__call" href="tel:+905462282345"><span class="top__call-label">Bizi arayın</span> 0546 228 23 45</a>
+      <div class="top__actions">
+        <a class="icon-btn" href="https://wa.me/905462282345" target="_blank" rel="noopener" aria-label="WhatsApp'tan yazın">
+          <svg viewBox="0 0 32 32" aria-hidden="true" class="fill"><path d="M16.04 3C8.87 3 3.05 8.8 3.05 15.95c0 2.28.6 4.51 1.73 6.48L3 29l6.73-1.76a12.9 12.9 0 0 0 6.3 1.62h.01c7.16 0 12.98-5.8 12.98-12.95C29.02 8.8 23.2 3 16.04 3Zm5.92 15.65c-.32-.16-1.9-.94-2.2-1.05-.29-.1-.5-.16-.72.16-.21.32-.83 1.05-1.02 1.27-.19.21-.38.24-.7.08-.32-.16-1.36-.5-2.59-1.59-.96-.85-1.6-1.9-1.79-2.22-.19-.32-.02-.49.14-.65.14-.14.32-.38.48-.57.16-.19.21-.32.32-.54.11-.21.05-.4-.03-.57-.08-.16-.72-1.73-.99-2.37-.26-.62-.53-.54-.72-.55h-.62c-.21 0-.56.08-.85.4-.29.32-1.12 1.1-1.12 2.68 0 1.58 1.15 3.1 1.31 3.31.16.21 2.26 3.45 5.48 4.84.77.33 1.37.53 1.84.68.77.24 1.47.21 2.02.13.62-.09 1.9-.78 2.17-1.53.27-.75.27-1.39.19-1.53-.08-.13-.29-.21-.62-.38Z"/></svg>
+        </a>
+        <a class="btn btn--primary btn--sm" href="#talep">Bize ulaşın</a>
+      </div>
     </div>
   </header>
 
   <main id="icerik">
-    <section class="hero">
+    <section class="hero" aria-labelledby="hero-baslik">
       <div class="wrap hero__grid">
-        <div class="hero__text">
-          <h1>İhtiyaç duyduğunuz her şey için, Bilecik'in beş ilçesinde.</h1>
-          <p class="hero__lead">Beyaz eşyadan televizyona, züccaciyeden çeyize. Kredi kartı olmadan senetle taksit, ücretsiz kurulum ve çoğu üründe ertesi gün teslimat.</p>
-          <div class="hero__actions">
-            <a class="btn btn--primary" href="#kampanyalar">Kampanyaları gör</a>
-            <a class="btn btn--ghost" href="https://wa.me/905462282345" target="_blank" rel="noopener">WhatsApp'tan sor</a>
+        <div class="hero__photo">
+          <img src="/images/foto/hero-mutfak.webp" alt="Beyaz dolaplı, buzdolabı ve ankastre ocağı olan aydınlık bir mutfak" width="1800" height="1160" fetchpriority="high">
+          <div class="hero__card">
+            <h1 id="hero-baslik">İhtiyaç duyduğunuz her şey için, Bilecik'in beş ilçesinde.</h1>
+            <p>Beyaz eşyadan çeyize, evinizin her köşesi için. Senetle taksit, ücretsiz kurulum ve çoğu üründe ertesi gün teslimat.</p>
+            <div class="hero__actions">
+              <a class="btn btn--primary" href="#kampanyalar">Kampanyaları gör</a>
+              <a class="btn btn--line" href="#magazalar">Size en yakın mağaza</a>
+            </div>
           </div>
-          <ul class="hero__facts">
-            <li><strong>5 mağaza</strong> Merkez, Bozüyük, Osmaneli, Gölpazarı, Söğüt</li>
-            <li><strong>Senetle taksit</strong> Kredi kartı gerekmeden</li>
-            <li><strong>Ücretsiz kurulum</strong> Tüm şubelerde, aynı gün planlama</li>
-          </ul>
         </div>
-        <!--@VITRIN-->
+        <aside class="showcase" aria-label="Haftanın kampanyası">
+          <p class="showcase__label">Haftanın vitrini</p>
+          <!--@VITRIN-->
+        </aside>
       </div>
     </section>
 
-    <section id="kampanyalar" class="band band--grey" aria-labelledby="kampanyalar-baslik">
+    <section class="cats" aria-labelledby="kategoriler-baslik">
       <div class="wrap">
-        <div class="band__head">
-          <h2 id="kampanyalar-baslik">Kampanyalar</h2>
-          <p class="band__count"><span id="kampanya-sayac"><!--@KAMPANYA_SAYISI--></span> kampanya gösteriliyor</p>
+        <h2 id="kategoriler-baslik" class="sr">Kategoriler</h2>
+        <ul class="cats__list"><!--@KATEGORI_BALONLARI--></ul>
+      </div>
+    </section>
+
+    <section id="kampanyalar" class="band band--soft" aria-labelledby="kampanyalar-baslik">
+      <div class="wrap">
+        <div class="head">
+          <div>
+            <h2 id="kampanyalar-baslik">Bu ayın kampanyaları</h2>
+            <p class="head__sub"><span id="kampanya-sayac"><!--@KAMPANYA_SAYISI--></span> kampanya, mağazalarımızda ve telefonla sipariş için geçerli.</p>
+          </div>
         </div>
         <div class="filters" role="group" aria-label="Kampanyaları süz">
           <div class="filters__chips">
@@ -67,53 +96,127 @@
             </select>
           </label>
         </div>
-        <div class="tags" id="kampanya-listesi">
-          <!--@KAMPANYALAR-->
+        <div class="deals" id="kampanya-listesi"><!--@KAMPANYALAR--></div>
+        <div class="empty" id="kampanya-bos" hidden>
+          <p><strong>Bu seçimde şu an kampanya yok.</strong> Başka bir şube veya kategori seçin. Aradığınız ürün için mağazamız size özel fiyat verebilir.</p>
+          <a class="btn btn--line btn--sm" href="#talep" data-talep-tur="teklif">Fiyat teklifi isteyin</a>
         </div>
-        <p class="empty" id="kampanya-bos" hidden>Bu seçimde şu an kampanya yok. Başka bir şube veya kategori seçin, ya da <a href="#talep">fiyat teklifi isteyin</a>.</p>
       </div>
     </section>
 
-    <section id="taksit" class="band" aria-labelledby="taksit-baslik">
+    <section id="ceyiz" class="band" aria-labelledby="ceyiz-baslik">
+      <div class="wrap feature">
+        <div class="feature__photo"><img src="/images/foto/ceyiz-sofra.webp" alt="Beyaz örtülü, porselen tabaklar ve çiçeklerle kurulmuş bir sofra" loading="lazy" width="1400" height="933"></div>
+        <div class="feature__text">
+          <h2 id="ceyiz-baslik">Çeyizi tek listede, tek fiyatla hazırlayalım</h2>
+          <p>Buzdolabından nevresime kadar ihtiyacınızı işaretleyin; seçtiğiniz mağaza size toplu fiyat ve senetle ödeme planı hazırlasın. Teslimat ve kurulum tek seferde, düğün tarihinize göre.</p>
+          <ul class="feature__picks" aria-label="Çeyiz listesinden örnekler">
+            <li>Buzdolabı</li><li>Çamaşır makinesi</li><li>Bulaşık makinesi</li><li>Televizyon</li><li>Yemek takımı</li><li>Nevresim takımı</li>
+          </ul>
+          <a class="btn btn--primary" href="#talep" data-talep-tur="ceyiz">Çeyiz listemi oluştur</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band--soft" aria-labelledby="hizmet-baslik">
+      <div class="wrap">
+        <div class="head"><div><h2 id="hizmet-baslik">Satıştan sonra da yanınızdayız</h2><p class="head__sub">Ürünü aldığınız gün işimiz bitmiyor.</p></div></div>
+        <div class="services">
+          <article class="service">
+            <img src="/images/foto/hizmet-kurulum.webp" alt="" loading="lazy" width="900" height="600">
+            <div class="service__body">
+              <h3>Ücretsiz kurulum</h3>
+              <p>Beyaz eşya ve televizyon kurulumunu ekibimiz yapar, eski cihazınızı da alıp götürür.</p>
+              <a href="#talep" data-talep-tur="kurulum">Kurulum günü seçin</a>
+            </div>
+          </article>
+          <article class="service">
+            <img src="/images/foto/hizmet-teslimat.webp" alt="" loading="lazy" width="900" height="600">
+            <div class="service__body">
+              <h3>Hızlı teslimat</h3>
+              <p>Stoktaki ürünler çoğunlukla aynı gün ya da ertesi iş günü kapınızda. Bilecik ve tüm ilçelerine.</p>
+              <a href="#magazalar">Mağazanızı bulun</a>
+            </div>
+          </article>
+          <article class="service">
+            <img src="/images/foto/hizmet-servis.webp" alt="" loading="lazy" width="900" height="600">
+            <div class="service__body">
+              <h3>Servis ve arıza</h3>
+              <p>Arızalı ürününüzü bize bildirin; garanti sürecini sizin yerinize yetkili servisle biz takip edelim.</p>
+              <a href="#talep" data-talep-tur="servis">Arıza bildirin</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="taksit" class="band band--ink" aria-labelledby="taksit-baslik">
       <div class="wrap split">
         <div class="split__text">
           <h2 id="taksit-baslik">Senetle taksit, kredi kartı olmadan</h2>
-          <p>Eltaş'ta alışverişinizi mağazada senetle taksitlendirebilirsiniz. Ürün fiyatını yazın, vadeyi seçin, aylık ödemenizi hemen görün.</p>
-          <p class="muted">Kesin tutar ve gerekli belgeler için şubemizle görüşün. Senetli satışta kimlik ve kefil koşulları şubede açıklanır.</p>
+          <p>Kredi kartınız olmasa da limitiniz yetmese de olur. Ürün fiyatını yazın, vadeyi seçin, aylık ödemenizi hemen görün.</p>
+          <ul class="checks-list">
+            <li>3 ila 12 ay arası vade</li>
+            <li>Başvuru mağazada, aynı gün sonuç</li>
+            <li>Kampanyalı ürünlerde de geçerli</li>
+          </ul>
         </div>
         <form class="calc" id="taksit-formu" data-oranlar="@ORANLAR" novalidate>
           <label class="field">
             <span class="field__label">Ürün fiyatı</span>
-            <span class="field__money"><input id="taksit-fiyat" inputmode="numeric" autocomplete="off" placeholder="25.000" value="25.000"><span aria-hidden="true">₺</span></span>
+            <span class="field__money"><input id="taksit-fiyat" inputmode="numeric" autocomplete="off" value="25.000"><span aria-hidden="true">₺</span></span>
           </label>
           <fieldset class="field">
             <legend class="field__label">Vade</legend>
             <div class="segs"><!--@AYLAR--></div>
           </fieldset>
           <output class="calc__out" for="taksit-fiyat" aria-live="polite">
+            <span class="calc__label">Aylık ödemeniz</span>
             <span class="calc__monthly" id="taksit-aylik">—</span>
             <span class="calc__detail" id="taksit-detay"></span>
           </output>
+          <p class="calc__note">Bilgilendirme amaçlıdır. Kesin tutar, kimlik ve kefil koşulları şubede açıklanır.</p>
         </form>
       </div>
     </section>
 
-    <section id="subeler" class="band band--grey" aria-labelledby="subeler-baslik">
+    <section class="band" aria-labelledby="yorum-baslik">
       <div class="wrap">
-        <div class="band__head">
-          <h2 id="subeler-baslik">Şubeler</h2>
-          <p class="band__count" id="sube-ozet"></p>
+        <div class="head">
+          <div><h2 id="yorum-baslik">Müşterilerimiz ne diyor?</h2><p class="head__sub">Beş ilçeden, mağazalarımıza uğrayanların sözleri.</p></div>
+          <div class="head__nav">
+            <button type="button" class="round-btn" data-scroll="-1" aria-label="Önceki yorumlar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+            <button type="button" class="round-btn" data-scroll="1" aria-label="Sonraki yorumlar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+          </div>
         </div>
-        <ul class="branches"><!--@SUBELER--></ul>
+        <ul class="quotes" id="yorumlar">
+          <li class="quote"><p>Bozüyük'teki evimiz için tüm çeyiz paketini Eltaş'tan aldık. Hem marka çeşitliliği çok iyi hem de teslimat çok hızlıydı.</p><footer><strong>Ayşe T.</strong> Bozüyük</footer></li>
+          <li class="quote"><p>Buzdolabı bozulunca acil yeni bir tane almamız gerekti. Aynı gün içinde getirip kurdular. Bilecik'te esnaflık gerçekten böyle olur.</p><footer><strong>Mehmet Y.</strong> Merkez</footer></li>
+          <li class="quote"><p>Fakir süpürge ve Karaca mutfak seti aldım. Büyük markaların yetkili bayisi olmaları çok güven verici.</p><footer><strong>Elif K.</strong> Osmaneli</footer></li>
+          <li class="quote"><p>Televizyon alırken model karşılaştırmasında çok yardımcı oldular. Kurulum randevusu da sorunsuz ilerledi.</p><footer><strong>Burak A.</strong> Söğüt</footer></li>
+          <li class="quote"><p>Annem için küçük ev aletleri baktık. Ürün önerileri netti, fiyat ve teslimat konusunda da gayet ilgililerdi.</p><footer><strong>Zeynep D.</strong> Gölpazarı</footer></li>
+          <li class="quote"><p>Mağazada acele ettirmeden anlattılar. Aldığımız çamaşır makinesi zamanında geldi, kurulum ekibi temiz çalıştı.</p><footer><strong>Hasan K.</strong> Merkez</footer></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="magazalar" class="band band--soft" aria-labelledby="magazalar-baslik">
+      <div class="wrap">
+        <div class="head"><div><h2 id="magazalar-baslik">Mağazalarımız</h2><p class="head__sub" id="sube-ozet">Bilecik'in beş ilçesinde, size en yakın Eltaş.</p></div></div>
+        <ul class="stores"><!--@SUBELER--></ul>
       </div>
     </section>
 
     <section id="talep" class="band" aria-labelledby="talep-baslik">
-      <div class="wrap split">
+      <div class="wrap split split--form">
         <div class="split__text">
           <h2 id="talep-baslik">Randevu, servis ve teklif</h2>
-          <p>Kurulum günü ayarlamak, arızalı ürün bildirmek, fiyat sormak ya da çeyiz listenizi tek seferde göndermek için formu doldurun. Seçtiğiniz şube sizi arar.</p>
-          <p class="muted">Acil durumlar için: <a href="tel:+905462282345">0546 228 23 45</a></p>
+          <p>Kurulum günü ayarlamak, arızalı ürün bildirmek, fiyat sormak ya da çeyiz listenizi göndermek için formu doldurun. Seçtiğiniz mağaza mesai saatleri içinde sizi arar.</p>
+          <div class="contact">
+            <a class="contact__item" href="tel:+905462282345"><span class="contact__label">Telefon</span>0546 228 23 45</a>
+            <a class="contact__item" href="https://wa.me/905462282345" target="_blank" rel="noopener"><span class="contact__label">WhatsApp</span>Hemen yazın</a>
+            <a class="contact__item" href="mailto:info@eltasmagazalari.com.tr"><span class="contact__label">E-posta</span>info@eltasmagazalari.com.tr</a>
+          </div>
         </div>
         <form class="request" id="talep-formu" novalidate>
           <fieldset class="field">
@@ -128,51 +231,55 @@
             <label class="field"><span class="field__label">Şube</span>
               <select name="sube" required><option value="">Şube seçin</option><!--@SUBE_SECENEKLERI--></select>
             </label>
-            <label class="field" data-show-for="kurulum servis"><span class="field__label">Tercih ettiğiniz gün <span class="muted">(isteğe bağlı)</span></span><input name="tarih" type="date"></label>
+            <label class="field" data-show-for="kurulum servis"><span class="field__label">Tercih ettiğiniz gün <span class="optional">(isteğe bağlı)</span></span><input name="tarih" type="date"></label>
           </div>
           <fieldset class="field" data-show-for="ceyiz" hidden>
             <legend class="field__label">Listenizdeki ürünler</legend>
-            <div class="checks"><!--@CEYIZ--></div>
+            <div class="picks"><!--@CEYIZ--></div>
           </fieldset>
-          <label class="field"><span class="field__label" id="mesaj-etiket">Mesajınız <span class="muted">(isteğe bağlı)</span></span><textarea name="mesaj" rows="3" maxlength="1000"></textarea></label>
+          <label class="field"><span class="field__label" id="mesaj-etiket">Mesajınız (isteğe bağlı)</span><textarea name="mesaj" rows="3" maxlength="1000"></textarea></label>
           <label class="hp" aria-hidden="true">Web siteniz<input name="website" tabindex="-1" autocomplete="off"></label>
-          <label class="check check--consent"><input type="checkbox" name="kvkk" required><span>Kişisel verilerimin talebimi yanıtlamak amacıyla işlenmesine ilişkin <a href="/kvkk.html" target="_blank">aydınlatma metnini</a> okudum.</span></label>
+          <label class="consent"><input type="checkbox" name="kvkk" required><span>Kişisel verilerimin talebimi yanıtlamak amacıyla işlenmesine ilişkin <a href="/kvkk.html" target="_blank">aydınlatma metnini</a> okudum.</span></label>
           <p class="form-msg" id="talep-mesaj" role="status" aria-live="polite"></p>
-          <button class="btn btn--primary" type="submit">Talebi gönder</button>
+          <button class="btn btn--primary btn--block" type="submit">Talebi gönder</button>
         </form>
       </div>
     </section>
 
-    <section class="band band--grey brands" aria-labelledby="markalar-baslik">
+    <section class="brands" aria-labelledby="markalar-baslik">
       <div class="wrap">
         <h2 id="markalar-baslik" class="brands__title">Yetkili satıcısı olduğumuz markalar</h2>
-        <p class="brands__list">Altus, Vestel, Samsung, Uğur, Ferre, Philips, Arzum, Fakir, Arnica, Karaca, Taç, Acar, Cottonbox</p>
+        <ul class="brands__list">
+          <li>Altus</li><li>Vestel</li><li>Samsung</li><li>Uğur</li><li>Ferre</li><li>Philips</li><li>Arzum</li><li>Fakir</li><li>Arnica</li><li>Karaca</li><li>Taç</li><li>Acar</li><li>Cottonbox</li>
+        </ul>
       </div>
     </section>
   </main>
 
   <footer class="foot">
     <div class="wrap foot__grid">
-      <div>
+      <div class="foot__brand">
         <img src="/images/logo.png" alt="Eltaş Mağazaları" width="150" height="69" class="foot__logo">
         <p>Bilecik'in beş ilçesinde beyaz eşya, elektronik, züccaciye ve ev tekstili.</p>
       </div>
       <div>
-        <h2 class="foot__h">İletişim</h2>
-        <p><a href="tel:+905462282345">0546 228 23 45</a><br><a href="mailto:info@eltasmagazalari.com.tr">info@eltasmagazalari.com.tr</a><br>Gazipaşa, Dağıstanlı Sk. No:4, Bilecik</p>
+        <h2 class="foot__h">Alışveriş</h2>
+        <ul><li><a href="#kampanyalar">Kampanyalar</a></li><li><a href="#ceyiz">Çeyiz listesi</a></li><li><a href="#taksit">Senetle taksit</a></li></ul>
       </div>
       <div>
-        <h2 class="foot__h">Takip edin</h2>
-        <p><a href="https://www.instagram.com/eltas_magazalari" target="_blank" rel="noopener">Instagram: @eltas_magazalari</a></p>
-        <p><a href="/kvkk.html">KVKK aydınlatma metni</a></p>
+        <h2 class="foot__h">Yardım</h2>
+        <ul><li><a href="#talep">Kurulum randevusu</a></li><li><a href="#talep">Servis ve arıza</a></li><li><a href="/kvkk.html">KVKK aydınlatma metni</a></li></ul>
+      </div>
+      <div>
+        <h2 class="foot__h">İletişim</h2>
+        <ul><li><a href="tel:+905462282345">0546 228 23 45</a></li><li><a href="mailto:info@eltasmagazalari.com.tr">info@eltasmagazalari.com.tr</a></li><li><a href="https://www.instagram.com/eltas_magazalari" target="_blank" rel="noopener">Instagram'da @eltas_magazalari</a></li></ul>
       </div>
     </div>
-    <p class="wrap foot__copy">© @YIL Eltaş Mağazaları</p>
+    <div class="wrap"><p class="foot__copy">© @YIL Eltaş Mağazaları. Merkez ofis: Gazipaşa, Dağıstanlı Sk. No:4, Bilecik</p></div>
   </footer>
 
   <a class="wa" href="https://wa.me/905462282345" target="_blank" rel="noopener" aria-label="WhatsApp'tan yazın">
-    <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M16.04 3C8.87 3 3.05 8.8 3.05 15.95c0 2.28.6 4.51 1.73 6.48L3 29l6.73-1.76a12.9 12.9 0 0 0 6.3 1.62h.01c7.16 0 12.98-5.8 12.98-12.95C29.02 8.8 23.2 3 16.04 3Zm5.92 15.65c-.32-.16-1.9-.94-2.2-1.05-.29-.1-.5-.16-.72.16-.21.32-.83 1.05-1.02 1.27-.19.21-.38.24-.7.08-.32-.16-1.36-.5-2.59-1.59-.96-.85-1.6-1.9-1.79-2.22-.19-.32-.02-.49.14-.65.14-.14.32-.38.48-.57.16-.19.21-.32.32-.54.11-.21.05-.4-.03-.57-.08-.16-.72-1.73-.99-2.37-.26-.62-.53-.54-.72-.55h-.62c-.21 0-.56.08-.85.4-.29.32-1.12 1.1-1.12 2.68 0 1.58 1.15 3.1 1.31 3.31.16.21 2.26 3.45 5.48 4.84.77.33 1.37.53 1.84.68.77.24 1.47.21 2.02.13.62-.09 1.9-.78 2.17-1.53.27-.75.27-1.39.19-1.53-.08-.13-.29-.21-.62-.38Z"/></svg>
-    <span>WhatsApp</span>
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16.04 3C8.87 3 3.05 8.8 3.05 15.95c0 2.28.6 4.51 1.73 6.48L3 29l6.73-1.76a12.9 12.9 0 0 0 6.3 1.62h.01c7.16 0 12.98-5.8 12.98-12.95C29.02 8.8 23.2 3 16.04 3Zm5.92 15.65c-.32-.16-1.9-.94-2.2-1.05-.29-.1-.5-.16-.72.16-.21.32-.83 1.05-1.02 1.27-.19.21-.38.24-.7.08-.32-.16-1.36-.5-2.59-1.59-.96-.85-1.6-1.9-1.79-2.22-.19-.32-.02-.49.14-.65.14-.14.32-.38.48-.57.16-.19.21-.32.32-.54.11-.21.05-.4-.03-.57-.08-.16-.72-1.73-.99-2.37-.26-.62-.53-.54-.72-.55h-.62c-.21 0-.56.08-.85.4-.29.32-1.12 1.1-1.12 2.68 0 1.58 1.15 3.1 1.31 3.31.16.21 2.26 3.45 5.48 4.84.77.33 1.37.53 1.84.68.77.24 1.47.21 2.02.13.62-.09 1.9-.78 2.17-1.53.27-.75.27-1.39.19-1.53-.08-.13-.29-.21-.62-.38Z"/></svg>
   </a>
 
   <script src="/js/site.js" defer></script>

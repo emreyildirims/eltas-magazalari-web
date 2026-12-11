@@ -16,10 +16,17 @@ if (db.prepare('SELECT COUNT(*) n FROM campaigns').get().n === 0) {
     ['Çeyiz başlangıç paketi', 'Karaca', 'ceyiz', '24 parça yemek takımı, 7 parça tencere seti ve 36 parça çatal kaşık seti bir arada.', 1849000, 1399000, 6, '[]', plus(-5), plus(40), 0],
     ['Toz torbasız süpürge', 'Fakir', 'kucuk-ev-aletleri', '', 649900, 499900, null, '["sogut","osmaneli","golpazari"]', plus(-1), plus(12), 0],
     ['Çift kişilik nevresim takımı', 'Taç', 'ev-tekstili', 'Ranforce, %100 pamuk.', 189900, 139900, null, '[]', plus(0), plus(30), 0],
+    ['Ankastre fırın + ocak seti', 'Ferre', 'beyaz-esya', 'Montaj dahil. Stoklarla sınırlıdır.', 2240000, 1875000, 9, '[]', plus(-2), plus(14), 0],
     ['Türk kahvesi makinesi', 'Arzum', 'kucuk-ev-aletleri', 'Taslak örneği: sitede görünmez.', 279900, 229900, null, '[]', plus(2), plus(20), 0],
   ];
   rows.forEach((r, i) => ins.run(...r, now - i * 1000, now - i * 1000));
   db.prepare("UPDATE campaigns SET status='taslak' WHERE title = 'Türk kahvesi makinesi'").run();
+}
+
+// Demo kampanyalara örnek ürün fotoğrafı (gerçekte panelden ürün görseli yüklenir)
+const demoImages = { 'No-Frost buzdolabı, 540 lt': '/images/foto/urun-buzdolabi.webp', 'Ankastre fırın + ocak seti': '/images/foto/urun-ankastre.webp' };
+for (const [title, img] of Object.entries(demoImages)) {
+  db.prepare('UPDATE campaigns SET image_path = ? WHERE title = ? AND image_path IS NULL').run(img, title);
 }
 
 if (db.prepare('SELECT COUNT(*) n FROM requests').get().n === 0) {

@@ -10,6 +10,16 @@ const CATEGORIES = {
   'ceyiz': 'Çeyiz paketi',
 };
 
+// Kampanyanın kendi görseli yoksa kategorinin fotoğrafı kullanılır
+const CATEGORY_IMAGES = {
+  'beyaz-esya': '/images/foto/kat-beyaz-esya.webp',
+  'elektronik': '/images/foto/kat-elektronik.webp',
+  'kucuk-ev-aletleri': '/images/foto/kat-kucuk-ev-aletleri.webp',
+  'zuccaciye': '/images/foto/kat-zuccaciye.webp',
+  'ev-tekstili': '/images/foto/kat-ev-tekstili.webp',
+  'ceyiz': '/images/foto/kat-ceyiz.webp',
+};
+
 const REQUEST_TYPES = {
   kurulum: 'Kurulum randevusu',
   servis: 'Servis veya arıza',
@@ -51,4 +61,4 @@ function monthlyPayment(priceKurus, months, rates = installmentRates()) {
   return Math.ceil(total / months / 100) * 100; // tam liraya yuvarla
 }
 
-module.exports = { CATEGORIES, REQUEST_TYPES, REQUEST_STATUSES, CEYIZ_ITEMS, branches, branchSlugs, liveCampaigns, rowToCampaign, installmentRates, monthlyPayment };
+module.exports = { CATEGORIES, CATEGORY_IMAGES, REQUEST_TYPES, REQUEST_STATUSES, CEYIZ_ITEMS, branches, branchSlugs, liveCampaigns, rowToCampaign, installmentRates, monthlyPayment };

@@ -15,20 +15,30 @@
     $$('a', nav).forEach((a) => a.addEventListener('click', () => { nav.classList.remove('is-open'); menuBtn.setAttribute('aria-expanded', 'false'); }));
   }
 
-  /* Kampanya süzgeci */
+  /* Üst çubuk: kaydırınca ince çizgi */
+  const top = $('.top');
+  if (top) {
+    const onScroll = () => top.classList.toggle('is-scrolled', window.scrollY > 8);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+
+  /* Kampanya süzgeci: şube çipleri, kategori seçimi ve kategori balonları birlikte çalışır */
   const list = $('#kampanya-listesi');
   if (list) {
     const chips = $$('.filters .chip');
+    const bubbles = $$('.bubble');
     const catSel = $('#kategori-filtre');
     const counter = $('#kampanya-sayac');
     const empty = $('#kampanya-bos');
     let branch = '';
     const apply = () => {
       let shown = 0;
-      $$('.tag', list).forEach((t) => {
-        const ok = (!branch || t.dataset.branches.split(' ').includes(branch)) && (!catSel.value || t.dataset.category === catSel.value);
-        t.hidden = !ok; if (ok) shown++;
+      $$('.deal', list).forEach((d) => {
+        const ok = (!branch || d.dataset.branches.split(' ').includes(branch)) && (!catSel.value || d.dataset.category === catSel.value);
+        d.hidden = !ok; if (ok) shown++;
       });
+      bubbles.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.category === catSel.value)));
       counter.textContent = shown;
       empty.hidden = shown > 0;
     };
@@ -37,8 +47,23 @@
       chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
       apply();
     }));
+    bubbles.forEach((b) => b.addEventListener('click', () => {
+      catSel.value = catSel.value === b.dataset.category ? '' : b.dataset.category;
+      apply();
+      $('#kampanyalar').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }));
     catSel.addEventListener('change', apply);
     apply();
+  }
+
+  /* Yorumlar: önceki ve sonraki düğmeleri */
+  const quotes = $('#yorumlar');
+  if (quotes) {
+    $$('[data-scroll]').forEach((btn) => btn.addEventListener('click', () => {
+      const card = quotes.firstElementChild;
+      const step = card ? card.getBoundingClientRect().width + 20 : 320;
+      quotes.scrollBy({ left: step * Number(btn.dataset.scroll), behavior: 'smooth' });
+    }));
   }
 
   /* Taksit hesaplayıcı */
@@ -70,7 +95,7 @@
   }
 
   /* Şubeler: şu an açık mı? (Türkiye saati) */
-  const branches = $$('.branch');
+  const branches = $$('.store');
   if (branches.length) {
     const nowTR = () => {
       const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
@@ -85,24 +110,26 @@
       branches.forEach((b) => {
         const hours = JSON.parse(b.dataset.hours);
         const today = hours[day];
-        const status = $('.branch__status', b);
+        const status = $('.store__status', b);
+        const todayEl = $('.store__today', b);
+        todayEl.textContent = today ? `Bugün ${today[0]} – ${today[1]} arası açık` : 'Bugün kapalı';
         $$('tr', b).forEach((tr) => tr.classList.toggle('is-today', Number(tr.dataset.day) === day));
         if (today && time >= today[0] && time < today[1]) {
           openCount++;
-          status.className = 'branch__status is-open';
-          status.textContent = `Şu an açık, ${today[1]}'a kadar`;
+          status.className = 'store__status is-open';
+          status.textContent = 'Şu an açık';
         } else {
-          status.className = 'branch__status is-closed';
-          if (today && time < today[0]) { status.textContent = `Kapalı, bugün ${today[0]}'da açılıyor`; return; }
+          status.className = 'store__status is-closed';
+          status.textContent = 'Şu an kapalı';
+          if (today && time < today[0]) { todayEl.textContent = `Bugün ${today[0]}'da açılıyor, ${today[1]}'a kadar`; return; }
           for (let i = 1; i <= 7; i++) {
             const d = ((day - 1 + i) % 7) + 1;
-            if (hours[d]) { status.textContent = `Kapalı, ${i === 1 ? 'yarın' : dayNames[d]} ${hours[d][0]}'da açılıyor`; return; }
+            if (hours[d]) { todayEl.textContent = `${i === 1 ? 'Yarın' : dayNames[d]} ${hours[d][0]}'da açılıyor`; return; }
           }
-          status.textContent = 'Kapalı';
         }
       });
       const summary = $('#sube-ozet');
-      if (summary) summary.textContent = openCount ? `Şu an ${openCount} şubemiz açık` : 'Şu an tüm şubelerimiz kapalı';
+      if (summary) summary.textContent = openCount ? `Bilecik'in beş ilçesinde, şu an ${openCount} mağazamız açık.` : "Bilecik'in beş ilçesinde. Şu an tüm mağazalarımız kapalı, WhatsApp'tan yazabilirsiniz.";
     };
     render();
     setInterval(render, 60_000);
@@ -121,6 +148,10 @@
     };
     form.addEventListener('change', (e) => { if (e.target.name === 'tur') syncType(); });
     syncType();
+    $$('[data-talep-tur]').forEach((a) => a.addEventListener('click', () => {
+      const radio = $(`input[name="tur"][value="${a.dataset.talepTur}"]`, form);
+      if (radio) { radio.checked = true; syncType(); }
+    }));
     const dateIn = $('input[name="tarih"]', form);
     if (dateIn) dateIn.min = new Date().toISOString().slice(0, 10);
 

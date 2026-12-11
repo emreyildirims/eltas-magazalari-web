@@ -7,12 +7,14 @@ Mevcut statik sitenin yerine önerilen yeni sürüm: yönetilebilir kampanyalar,
 ## Neler var?
 
 **Sitede (müşteri tarafı)**
-- **Vitrin etiketi:** Öne çıkan kampanya, kırmızı panoya asılı bir fiyat etiketi olarak gösterilir. Kampanya listesi şube ve kategoriye göre süzülebilir.
+- **Vitrin etiketi:** Öne çıkan kampanya, giriş bölümünde iple asılı bir fiyat etiketi olarak gösterilir.
+- **Kategori balonları ve kampanya kartları:** Fotoğraflı yuvarlak kategoriler tıklanınca kampanyaları süzer. Şube çipleri ve kategori seçimi birlikte çalışır. Kartta indirim çıkartması, senetle aylık tutar ve son gün yer alır.
 - **Kampanyalar panelden gelir:** Başlangıç ve bitiş tarihine göre sitede kendiliğinden görünür ve kalkar. Kampanyalar sunucuda HTML olarak basıldığı için Google'da da görünür.
 - **Senetle taksit hesaplayıcı:** Fiyat yazılır, vade seçilir, aylık tutar görünür. Vade oranlarını mağaza panelden girer. Kredi kartı istemeden satış Eltaş'ın en güçlü farkı.
 - **Şu an açık mı?** Her şube için Türkiye saatine göre canlı "açık / kapalı, yarın 09:00'da açılıyor" bilgisi. Beş Google Maps iframe'i yerine tek tıkla yol tarifi, böylece sayfa çok daha hızlı açılır.
 - **Randevu, servis, teklif ve çeyiz listesi formu:** Talep seçilen şubeye düşer. Çeyiz listesinde müşteri ürünleri işaretler, mağaza tek seferde toplu fiyat verir.
 - **Duyuru bandı:** Bayram saatleri gibi kısa haberler için panelden açılıp kapatılır.
+- **Çeyiz bölümü, hizmet kartları (kurulum, teslimat, servis) ve müşteri yorumları.** Hizmet kartlarındaki bağlantılar formu doğru talep türüyle açar.
 - KVKK onay kutusu ve aydınlatma metni taslağı (hukukçuya onaylatılmalı). Fontlar Google'a gitmeden siteden sunulur.
 
 **Yönetim panelinde** (`/yonetim`)
@@ -22,6 +24,36 @@ Mevcut statik sitenin yerine önerilen yeni sürüm: yönetilebilir kampanyalar,
 - Şube çalışma saatleri, telefon ve not düzenleme.
 - Kullanıcılar: yönetici ve şube personeli. Şube personeli yalnızca kendi şubesinin taleplerini ve kampanyalarını görür.
 - İşlem kaydı: kim, ne zaman, ne yaptı.
+
+## Tasarım
+
+Hedef, beyaz eşya ve ev ürünleri satan yurt dışı perakendecilerin (Coolblue, Elkjøp, MADE, Bosch Home, English Home, Karaca) ortak dilini Eltaş'a uyarlamaktı: fotoğraf ağırlıklı, yumuşak köşeli, sakin ama sıcak.
+
+- **Renk:** Beyaz zemin ve nötr açık gri bölümler. Eltaş kırmızısı (`#D7191F`) yalnızca ana butonda ve fiyatta kullanılır, böylece fiyat hep ilk bakılan yer olur. Çeyiz ve vitrin için pudra pembesi, indirim çıkartması için sarı.
+- **Yazı:** Başlıklarda Fraunces (yuvarlak hatlı, sıcak bir serif), metin ve arayüzde Figtree. İkisi de siteden sunulur, Google Fonts'a istek gitmez.
+- **Biçim:** 20–28 px yuvarlatılmış fotoğraf ve kartlar, hap biçimli butonlar, yalnızca havada duran öğelerde (kart, etiket) yumuşak gölge.
+- **Hareket:** Sayfa açılırken tek bir hareket var: fotoğraf yerine oturur, başlık kartı yükselir, fiyat etiketi sallanıp durur. "Hareketi azalt" ayarı açık olan cihazlarda kapalıdır.
+- **Teknoloji:** Çerçeve kullanılmadı; sunucuda basılan HTML, tek CSS dosyası ve küçük bir JS dosyası. Sayfa hızlı açılır, sıkı içerik güvenliği politikası (CSP) korunur.
+
+### Fotoğraflar
+
+`public/images/foto/` altındaki fotoğraflar, ticari kullanımı serbest olan Shopify Burst arşivinden alınmış **yer tutucu** görsellerdir. Yayına almadan önce Eltaş mağazalarının ve ürünlerinin gerçek fotoğraflarıyla değiştirilmesi önerilir. Kampanya görseli yüklenmezse kart, kategorinin fotoğrafını kullanır.
+
+| Dosya | Kaynak |
+|---|---|
+| `hero-mutfak.webp` | [modern white tiled kitchen](https://burst.shopifycdn.com/photos/modern-white-tiled-kitchen.jpg) |
+| `kat-beyaz-esya.webp` | [washing machine start button](https://burst.shopifycdn.com/photos/washing-machine-start-button.jpg) |
+| `kat-elektronik.webp` | [home tv stand shelves](https://burst.shopifycdn.com/photos/home-tv-stand-shelves.jpg) |
+| `kat-kucuk-ev-aletleri.webp` | [espresso maker on white stone counter](https://burst.shopifycdn.com/photos/espresso-maker-on-white-stone-counter.jpg) |
+| `kat-zuccaciye.webp` | [green vine between place settings](https://burst.shopifycdn.com/photos/green-vine-between-place-settings.jpg) |
+| `kat-ev-tekstili.webp` | [book in bedroom](https://burst.shopifycdn.com/photos/book-in-bedroom.jpg) |
+| `kat-ceyiz.webp` | [folded dusty blue and pink towels](https://burst.shopifycdn.com/photos/folded-dusty-blue-and-pink-towels.jpg) |
+| `ceyiz-sofra.webp` | [celebration table](https://burst.shopifycdn.com/photos/celebration-table.jpg) |
+| `hizmet-teslimat.webp` | [receiving shipping box](https://burst.shopifycdn.com/photos/receiving-shipping-box.jpg) |
+| `hizmet-kurulum.webp` | [tools for carpentry](https://burst.shopifycdn.com/photos/tools-for-carpentry.jpg) |
+| `hizmet-servis.webp` | [stainless steel washing machine door](https://burst.shopifycdn.com/photos/stainless-steel-washing-machine-door.jpg) |
+| `urun-buzdolabi.webp` | [bright modern kitchen](https://burst.shopifycdn.com/photos/bright-modern-kitchen.jpg) |
+| `urun-ankastre.webp` | [kitchen counter and cabinets](https://burst.shopifycdn.com/photos/kitchen-counter-and-cabinets.jpg) |
 
 ## Güvenlik
 

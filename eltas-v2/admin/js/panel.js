@@ -168,6 +168,7 @@
       return h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'subeler', value: b.slug, checked, disabled: restricted && b.slug !== me.sube }), h('span', {}, b.ad));
     }));
     const preview = h('div', { class: 'dlg__previewTag' });
+    let previewUrl = null;
     const form = h('form', { class: 'dlg__form', novalidate: true },
       h('h2', { id: 'kampanya-diyalog-baslik' }, c ? 'Kampanyayı düzenle' : 'Yeni kampanya'),
       field('Kampanya başlığı', h('input', { name: 'baslik', required: true, maxlength: 90, value: c?.title || '', placeholder: 'Ör. No-Frost buzdolabı 540 lt' })),
@@ -202,14 +203,24 @@
       const months = Number(f.get('taksit')) || null;
       const off = price && old && old > price ? Math.round((1 - price / old) * 100) : 0;
       const sel = f.getAll('subeler');
-      preview.replaceChildren(h('div', { class: 'tag' },
-        h('span', { class: 'tag__hole', 'aria-hidden': 'true' }),
-        h('p', { class: 'tag__brand' }, f.get('marka') || 'Marka', h('span', { class: 'tag__cat' }, me.sabitler.kategoriler[f.get('kategori')])),
-        h('h3', { class: 'tag__title' }, f.get('baslik') || 'Kampanya başlığı'),
-        f.get('aciklama') ? h('p', { class: 'tag__desc' }, f.get('aciklama')) : null,
-        h('p', { class: 'tag__price' }, old ? h('s', {}, tl(old)) : null, h('strong', {}, price ? tl(price) : '0 ₺'), off >= 5 ? h('span', { class: 'tag__off' }, `%${off} indirim`) : null),
-        months ? h('p', { class: 'tag__sticker' }, `Senetle ${months} ay taksit`) : null,
-        h('p', { class: 'tag__meta' }, h('span', {}, `Son gün ${d(f.get('bitis'))}`), h('span', {}, sel.length === me.sabitler.subeler.length ? 'Tüm şubelerde' : sel.map(branchName).join(', ')))));
+      const file = form.gorsel.files[0];
+      if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = null; }
+      if (file && /^image\/(jpeg|png|webp)$/.test(file.type)) previewUrl = URL.createObjectURL(file);
+      const keepOld = c?.image_path && !(form.gorselKaldir && form.gorselKaldir.checked);
+      const img = previewUrl || (keepOld ? c.image_path : me.sabitler.kategoriGorselleri[f.get('kategori')]);
+      const rates = me.sabitler.taksitOranlari || {};
+      const monthly = months && price && rates[months] != null ? Math.ceil((price * (1 + Number(rates[months]) / 100)) / months / 100) * 100 : null;
+      preview.replaceChildren(h('article', { class: 'deal' },
+        h('div', { class: 'deal__media' },
+          h('img', { src: img, alt: '' }),
+          off >= 5 ? h('span', { class: 'deal__off' }, `%${off}`) : null),
+        h('div', { class: 'deal__body' },
+          h('p', { class: 'deal__brand' }, f.get('marka') || 'Marka', h('span', {}, me.sabitler.kategoriler[f.get('kategori')])),
+          h('h3', { class: 'deal__title' }, f.get('baslik') || 'Kampanya başlığı'),
+          f.get('aciklama') ? h('p', { class: 'deal__desc' }, f.get('aciklama')) : null,
+          h('p', { class: 'deal__price' }, old ? h('s', {}, tl(old)) : null, h('strong', {}, price ? tl(price) : '0 ₺')),
+          months ? h('p', { class: 'deal__senet' }, monthly ? `Senetle ${months} × ${tl(monthly)}` : `Senetle ${months} ay taksit`) : null,
+          h('p', { class: 'deal__meta' }, h('span', {}, `Son gün ${d(f.get('bitis'))}`), h('span', {}, sel.length === me.sabitler.subeler.length ? 'Tüm şubelerde' : sel.map(branchName).join(', '))))));
     };
     form.addEventListener('input', renderPreview);
     form.addEventListener('change', renderPreview);

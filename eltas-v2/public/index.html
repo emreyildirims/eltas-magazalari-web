@@ -25,16 +25,17 @@
     <div class="wrap top__inner">
       <a href="/" class="top__logo"><img src="/images/logo.png" alt="Eltaş Mağazaları" width="156" height="72"></a>
       <nav id="ana-menu" class="top__nav" aria-label="Ana menü">
-        <a href="#kampanyalar">Kampanyalar</a>
-        <a href="#ceyiz">Çeyiz</a>
-        <a href="#hizmetler">Kurulum ve servis</a>
-        <a href="#magazalar">Mağazalar</a>
+        <a href="/#kampanyalar">Kampanyalar</a>
+        <a href="/#ceyiz">Çeyiz</a>
+        <a href="/#hizmetler">Kurulum ve servis</a>
+        <a href="/#magazalar">Mağazalar</a>
+        <a href="/blog">Blog</a>
       </nav>
       <div class="top__actions">
         <a class="icon-btn" href="https://wa.me/905462282345" target="_blank" rel="noopener" aria-label="WhatsApp'tan yazın">
           <svg viewBox="0 0 32 32" aria-hidden="true" class="fill"><path d="M16.04 3C8.87 3 3.05 8.8 3.05 15.95c0 2.28.6 4.51 1.73 6.48L3 29l6.73-1.76a12.9 12.9 0 0 0 6.3 1.62h.01c7.16 0 12.98-5.8 12.98-12.95C29.02 8.8 23.2 3 16.04 3Zm5.92 15.65c-.32-.16-1.9-.94-2.2-1.05-.29-.1-.5-.16-.72.16-.21.32-.83 1.05-1.02 1.27-.19.21-.38.24-.7.08-.32-.16-1.36-.5-2.59-1.59-.96-.85-1.6-1.9-1.79-2.22-.19-.32-.02-.49.14-.65.14-.14.32-.38.48-.57.16-.19.21-.32.32-.54.11-.21.05-.4-.03-.57-.08-.16-.72-1.73-.99-2.37-.26-.62-.53-.54-.72-.55h-.62c-.21 0-.56.08-.85.4-.29.32-1.12 1.1-1.12 2.68 0 1.58 1.15 3.1 1.31 3.31.16.21 2.26 3.45 5.48 4.84.77.33 1.37.53 1.84.68.77.24 1.47.21 2.02.13.62-.09 1.9-.78 2.17-1.53.27-.75.27-1.39.19-1.53-.08-.13-.29-.21-.62-.38Z"/></svg>
         </a>
-        <a class="btn btn--red btn--sm top__cta" href="#talep">Bize ulaşın</a>
+        <a class="btn btn--red btn--sm top__cta" href="/#talep">Bize ulaşın</a>
         <button class="top__menu" type="button" aria-expanded="false" aria-controls="ana-menu" aria-label="Menü">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>
         </button>
@@ -191,6 +192,7 @@
             </label>
             <label class="field" data-show-for="kurulum servis"><span class="field__label">Tercih ettiğiniz gün <span class="optional">(isteğe bağlı)</span></span><input name="tarih" type="date"></label>
           </div>
+          <label class="field" data-show-for="kurulum servis"><span class="field__label">Adresiniz <span class="optional">(teslimat ve kurulum için, isteğe bağlı)</span></span><textarea name="adres" rows="2" maxlength="300" autocomplete="street-address"></textarea></label>
           <fieldset class="field" data-show-for="ceyiz" hidden>
             <legend class="field__label">Listenizdeki ürünler</legend>
             <div class="picks"><!--@CEYIZ--></div>
@@ -201,6 +203,16 @@
           <p class="form-msg" id="talep-mesaj" role="status" aria-live="polite"></p>
           <button class="btn btn--primary btn--block" type="submit">Talebi gönder</button>
         </form>
+      </div>
+    </section>
+
+    <section id="sss" class="section section--soft" aria-labelledby="sss-baslik">
+      <div class="wrap faq-grid">
+        <div>
+          <h2 id="sss-baslik">Sık sorulan sorular</h2>
+          <p class="section__sub">Cevabını bulamadığınız bir şey varsa formdan ya da WhatsApp'tan yazın.</p>
+        </div>
+        <div class="faq"><!--@SSS--></div>
       </div>
     </section>
 
@@ -222,11 +234,15 @@
       </div>
       <div>
         <h2 class="foot__h">Alışveriş</h2>
-        <ul><li><a href="#kampanyalar">Kampanyalar</a></li><li><a href="#ceyiz">Çeyiz listesi</a></li></ul>
+        <ul><li><a href="/#kampanyalar">Kampanyalar</a></li><li><a href="/?tur=ceyiz#talep" data-talep-tur="ceyiz">Çeyiz listesi</a></li><li><a href="/blog">Blog</a></li><li><a href="/blog#kilavuzlar">Kullanım videoları</a></li></ul>
+      </div>
+      <div>
+        <h2 class="foot__h">Mağazalar</h2>
+        <ul><!--@ALT_SUBELER--></ul>
       </div>
       <div>
         <h2 class="foot__h">Yardım</h2>
-        <ul><li><a href="#talep" data-talep-tur="kurulum">Kurulum randevusu</a></li><li><a href="#talep" data-talep-tur="servis">Servis ve arıza</a></li><li><a href="/kvkk.html">KVKK aydınlatma metni</a></li></ul>
+        <ul><li><a href="/?tur=kurulum#talep" data-talep-tur="kurulum">Kurulum randevusu</a></li><li><a href="/?tur=servis#talep" data-talep-tur="servis">Servis ve arıza</a></li><li><a href="/#sss">Sık sorulan sorular</a></li><li><a href="/hakkimizda">Hakkımızda</a></li><li><a href="/kvkk.html">KVKK aydınlatma metni</a></li></ul>
       </div>
       <div>
         <h2 class="foot__h">İletişim</h2>

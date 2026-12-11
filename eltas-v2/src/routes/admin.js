@@ -8,7 +8,8 @@ const QRCode = require('qrcode');
 const { db, getSetting, setSetting, audit, todayTR } = require('../db');
 const v = require('../validate');
 const sec = require('../security');
-const { CATEGORIES, CATEGORY_IMAGES, installmentRates, REQUEST_TYPES, REQUEST_STATUSES, branchSlugs, branches, rowToCampaign } = require('../content');
+const { CATEGORIES, CATEGORY_IMAGES, installmentRates, REQUEST_TYPES, REQUEST_STATUSES, PLAN_SLOTS, branchSlugs, branches, rowToCampaign } = require('../content');
+const notify = require('../notify');
 
 const router = express.Router();
 const ADMIN_DIR = path.join(__dirname, '..', '..', 'admin');
@@ -139,7 +140,7 @@ router.get('/api/ben', requireAuth, (req, res) => {
   res.json({
     kullanici: s.username, ad: s.display_name, rol: s.role, sube: s.branch,
     ikiAdim: !!s.totp_enabled, sifreDegistir: !!s.must_change_password, csrf: s.csrf_token,
-    sabitler: { kategoriler: CATEGORIES, kategoriGorselleri: CATEGORY_IMAGES, taksitOranlari: installmentRates(), talepTurleri: REQUEST_TYPES, talepDurumlari: REQUEST_STATUSES, subeler: branches().map((b) => ({ slug: b.slug, ad: b.name })) },
+    sabitler: { kategoriler: CATEGORIES, kategoriGorselleri: CATEGORY_IMAGES, taksitOranlari: installmentRates(), talepTurleri: REQUEST_TYPES, talepDurumlari: REQUEST_STATUSES, planSaatleri: PLAN_SLOTS, bildirim: notify.status(), subeler: branches().map((b) => ({ slug: b.slug, ad: b.name })) },
   });
 });
 
@@ -320,7 +321,7 @@ router.get('/api/talepler', requireAuth, (req, res) => {
   const where = []; const args = [];
   if (scope) { where.push('branch = ?'); args.push(scope); }
   if (status) { where.push('status = ?'); args.push(status); }
-  const rows = db.prepare(`SELECT id, type, name, phone, branch, message, items, preferred_date, status, staff_note, created_at, updated_at FROM requests
+  const rows = db.prepare(`SELECT id, type, name, phone, branch, message, items, preferred_date, address, plan_date, plan_slot, status, staff_note, created_at, updated_at FROM requests
     ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY created_at DESC LIMIT 500`).all(...args);
   res.json(rows.map((r) => ({ ...r, items: JSON.parse(r.items) })));
 });
@@ -339,6 +340,37 @@ router.patch('/api/talepler/:id', requireAuth, json, (req, res, next) => {
 });
 
 // CSV dışa aktarma (Excel'de formül enjeksiyonuna karşı korumalı)
+/* ---------- Kurulum ve servis planı ---------- */
+const PLANNABLE = ['kurulum', 'servis'];
+router.patch('/api/talepler/:id/plan', requireAuth, json, (req, res, next) => {
+  try {
+    const r = db.prepare('SELECT * FROM requests WHERE id = ?').get(Number(req.params.id));
+    const scope = requestScope(req.user);
+    if (!r || (scope && r.branch !== scope)) return res.status(404).json({ error: 'Talep bulunamadı.' });
+    if (!PLANNABLE.includes(r.type)) return res.status(400).json({ error: 'Yalnızca kurulum ve servis talepleri plana eklenir.' });
+    const date = req.body?.tarih ? v.isoDate(req.body.tarih, 'tarih') : null;
+    const slot = date ? v.oneOf(req.body?.saat, 'saat', Object.keys(PLAN_SLOTS)) : null;
+    db.prepare('UPDATE requests SET plan_date = ?, plan_slot = ?, updated_at = ? WHERE id = ?').run(date, slot, Date.now(), r.id);
+    audit({ user: req.user, action: date ? 'talep_planlandi' : 'talep_plandan_cikarildi', target: `talep:${r.id}`, detail: date ? { tarih: date, saat: slot } : null, ip: req.ip });
+    res.json({ ok: true });
+  } catch (e) { next(e); }
+});
+router.get('/api/plan', requireAuth, (req, res, next) => {
+  try {
+    const date = req.query.tarih ? v.isoDate(req.query.tarih, 'tarih') : todayTR();
+    const scope = requestScope(req.user);
+    const cols = 'id, type, name, phone, branch, message, items, preferred_date, address, plan_date, plan_slot, status, staff_note, created_at';
+    const scoped = scope ? ' AND branch = ?' : '';
+    const args = scope ? [scope] : [];
+    const parse = (r) => ({ ...r, items: JSON.parse(r.items) });
+    const planned = db.prepare(`SELECT ${cols} FROM requests WHERE plan_date = ? AND status != 'iptal'${scoped}
+      ORDER BY branch, CASE plan_slot WHEN 'sabah' THEN 1 WHEN 'ogle' THEN 2 ELSE 3 END, id`).all(date, ...args).map(parse);
+    const waiting = db.prepare(`SELECT ${cols} FROM requests WHERE plan_date IS NULL AND type IN ('kurulum','servis') AND status IN ('yeni','arandi')${scoped}
+      ORDER BY preferred_date IS NULL, preferred_date, created_at LIMIT 200`).all(...args).map(parse);
+    res.json({ tarih: date, planli: planned, bekleyen: waiting });
+  } catch (e) { next(e); }
+});
+
 router.get('/api/talepler.csv', requireAuth, (req, res) => {
   const scope = requestScope(req.user);
   const rows = db.prepare(`SELECT * FROM requests ${scope ? 'WHERE branch = ?' : ''} ORDER BY created_at DESC`).all(...(scope ? [scope] : []));
@@ -347,9 +379,9 @@ router.get('/api/talepler.csv', requireAuth, (req, res) => {
     if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
     return '"' + s.replace(/"/g, '""') + '"';
   };
-  const head = ['No', 'Tarih', 'Tür', 'Ad Soyad', 'Telefon', 'Şube', 'Tercih edilen gün', 'Ürünler', 'Mesaj', 'Durum', 'Personel notu'];
+  const head = ['No', 'Tarih', 'Tür', 'Ad Soyad', 'Telefon', 'Şube', 'Tercih edilen gün', 'Planlanan gün', 'Saat aralığı', 'Adres', 'Ürünler', 'Mesaj', 'Durum', 'Personel notu'];
   const lines = rows.map((r) => [r.id, new Date(r.created_at).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul' }), REQUEST_TYPES[r.type], r.name, r.phone, r.branch,
-    r.preferred_date || '', JSON.parse(r.items).join(', '), r.message, REQUEST_STATUSES[r.status], r.staff_note].map(cell).join(';'));
+    r.preferred_date || '', r.plan_date || '', PLAN_SLOTS[r.plan_slot] || '', r.address || '', JSON.parse(r.items).join(', '), r.message, REQUEST_STATUSES[r.status], r.staff_note].map(cell).join(';'));
   audit({ user: req.user, action: 'talepler_disa_aktarildi', detail: { adet: rows.length }, ip: req.ip });
   res.set('Content-Disposition', `attachment; filename="eltas-talepler-${todayTR()}.csv"`);
   res.type('text/csv; charset=utf-8').send('﻿' + [head.map(cell).join(';'), ...lines].join('\r\n'));
@@ -372,10 +404,23 @@ router.put('/api/subeler/:slug', requireAuth, json, (req, res, next) => {
     }
     const phone = v.phoneTR(req.body?.telefon, 'telefon');
     const note = v.text(req.body?.not, 'not', { max: 120, required: false });
-    db.prepare('UPDATE branches SET hours = ?, phone = ?, note = ? WHERE slug = ?').run(JSON.stringify(hours), phone, note, slug);
+    const notifyEmail = v.emailList(req.body?.bildirimEposta, 'bildirimEposta');
+    db.prepare('UPDATE branches SET hours = ?, phone = ?, note = ?, notify_email = ? WHERE slug = ?').run(JSON.stringify(hours), phone, note, notifyEmail, slug);
     audit({ user: req.user, action: 'sube_guncellendi', target: `sube:${slug}`, ip: req.ip });
     res.json({ ok: true });
   } catch (e) { next(e); }
+});
+
+const testMailLimiter = sec.rateLimiter({ windowMs: 60 * 60 * 1000, max: 10 });
+router.post('/api/subeler/:slug/bildirim-deneme', requireAuth, async (req, res) => {
+  const slug = String(req.params.slug);
+  if (!branchSlugs().includes(slug)) return res.status(404).json({ error: 'Şube bulunamadı.' });
+  if (req.user.role === 'editor' && req.user.branch && req.user.branch !== slug) return res.status(403).json({ error: 'Yalnızca kendi şubenizi deneyebilirsiniz.' });
+  if (!testMailLimiter.hit(`u${req.user.id}`).allowed) return res.status(429).json({ error: 'Çok fazla deneme yapıldı. Bir saat sonra tekrar deneyin.' });
+  const result = await notify.sendTest(slug);
+  audit({ user: req.user, action: 'bildirim_denendi', target: `sube:${slug}`, detail: { ok: result.ok }, ip: req.ip });
+  if (!result.ok) return res.status(400).json({ error: result.error });
+  res.json({ ok: true, alici: result.to });
 });
 
 router.get('/api/ayarlar', requireAuth, (req, res) => res.json({ taksitOranlari: getSetting('taksit_oranlari'), duyuru: getSetting('duyuru') }));

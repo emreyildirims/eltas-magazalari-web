@@ -68,4 +68,16 @@ function time(value, field) {
   return value;
 }
 
-module.exports = { ValidationError, text, oneOf, phoneTR, isoDate, priceKurus, int, time };
+/** Virgülle ayrılmış en fazla 3 e-posta adresi. Boşsa ''. */
+function emailList(value, field) {
+  const raw = text(value, field, { max: 300, required: false });
+  if (!raw) return '';
+  const list = [...new Set(raw.split(/[,;\s]+/).map((x) => x.trim().toLowerCase()).filter(Boolean))];
+  if (list.length > 3) throw new ValidationError(field, 'En fazla 3 e-posta adresi girin.');
+  for (const e of list) {
+    if (e.length > 120 || !/^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(e)) throw new ValidationError(field, `Geçerli bir e-posta adresi yazın: ${e}`);
+  }
+  return list.join(', ');
+}
+
+module.exports = { ValidationError, text, oneOf, phoneTR, isoDate, priceKurus, int, time, emailList };

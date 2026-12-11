@@ -43,11 +43,12 @@ const staticOpts = { index: false, maxAge: PROD ? '7d' : 0 };
 app.use('/uploads', express.static(path.join(__dirname, 'uploads'), { ...staticOpts, dotfiles: 'deny' }));
 app.use(express.static(path.join(__dirname, 'public'), staticOpts));
 
-app.get('/robots.txt', (req, res) => res.type('text').send('User-agent: *\nDisallow: /yonetim\nDisallow: /api/\n'));
+const { SITE_URL, renderNotFound } = require('./src/render');
+app.get('/robots.txt', (req, res) => res.type('text').send(`User-agent: *\nDisallow: /yonetim\nDisallow: /api/\n\nSitemap: ${SITE_URL}/sitemap.xml\n`));
 
 app.use((req, res) => {
   if (req.path.startsWith('/api') || req.path.startsWith('/yonetim/api')) return res.status(404).json({ error: 'Bulunamadı.' });
-  res.status(404).type('html').send('<!doctype html><meta charset="utf-8"><title>Sayfa bulunamadı</title><p>Aradığınız sayfa bulunamadı. <a href="/">Ana sayfaya dönün</a>.</p>');
+  res.status(404).type('html').send(renderNotFound());
 });
 
 // Hata ayrıntıları istemciye sızdırılmaz

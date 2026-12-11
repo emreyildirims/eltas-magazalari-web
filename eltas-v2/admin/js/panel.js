@@ -67,7 +67,7 @@
   const branchName = (slug) => me.sabitler.subeler.find((b) => b.slug === slug)?.ad || slug;
 
   /* ---------- Yönlendirme ---------- */
-  const routes = { genel: renderDashboard, kampanyalar: renderCampaigns, talepler: renderRequests, subeler: renderBranches, ayarlar: renderSettings, kullanicilar: renderUsers, kayitlar: renderAudit, guvenlik: renderSecurity };
+  const routes = { genel: renderDashboard, kampanyalar: renderCampaigns, talepler: renderRequests, plan: renderPlan, subeler: renderBranches, ayarlar: renderSettings, kullanicilar: renderUsers, kayitlar: renderAudit, guvenlik: renderSecurity };
   async function route() {
     const key = (location.hash.slice(1) || 'genel').split('?')[0];
     const fn = routes[key] || renderDashboard;
@@ -148,6 +148,7 @@
           h('td', {}, c.branches.length ? c.branches.map(branchName).join(', ') : 'Tümü'),
           h('td', {}, h('span', { class: `pill pill--${cls}` }, label)),
           h('td', {}, h('div', { class: 'row-actions' },
+            h('button', { class: 'btn btn--sm btn--plain', type: 'button', onclick: () => openSocial(c), title: 'Instagram için hazır görsel' }, 'Instagram'),
             h('button', { class: 'btn btn--sm btn--plain', type: 'button', onclick: () => openCampaign(c) }, 'Düzenle'),
             h('button', { class: 'btn btn--sm btn--danger', type: 'button', onclick: () => deleteCampaign(c) }, 'Sil'))));
       })))));
@@ -248,6 +249,199 @@
     $('input[name="baslik"]', form).focus();
   }
 
+
+  /* ---------- Kurulum ve servis planı ---------- */
+  const PLANNABLE = ['kurulum', 'servis'];
+  const dLong = (iso) => { const x = new Date(iso + 'T12:00:00'); return `${x.toLocaleDateString('tr-TR', { weekday: 'long' })}, ${d(iso)}`; };
+  const slotShort = (k) => (me.sabitler.planSaatleri[k] || '').replace(/\s*\(.*\)/, '');
+  const slotRange = (k) => ((me.sabitler.planSaatleri[k] || '').match(/\((.*)\)/) || [])[1] || '';
+  const phoneFmt = (p) => p.replace(/^\+90(\d{3})(\d{3})(\d{2})(\d{2})$/, '0$1 $2 $3 $4');
+  const slotSelect = (value) => h('select', { 'aria-label': 'Saat aralığı' }, Object.entries(me.sabitler.planSaatleri).map(([k, v]) => h('option', { value: k, selected: k === value }, v)));
+  const jobText = (r) => [me.sabitler.talepTurleri[r.type], r.items.length ? r.items.join(', ') : '', r.message].filter(Boolean).join('. ');
+
+  async function setPlan(r, tarih, saat, after) {
+    try {
+      await api('PATCH', `/talepler/${r.id}/plan`, { tarih, saat });
+      toast(tarih ? `${r.name}: ${d(tarih)}, ${slotShort(saat).toLocaleLowerCase('tr')} planlandı.` : `${r.name} plandan çıkarıldı.`);
+      after();
+    } catch (e) { toast(e.message, 'error'); }
+  }
+
+  /** Talep kartında: kurulum/servis gününü ve saat aralığını seç */
+  function planControls(r, after) {
+    const date = h('input', { type: 'date', value: r.plan_date || r.preferred_date || '', 'aria-label': 'Plan günü' });
+    const slot = slotSelect(r.plan_slot || 'sabah');
+    const save = h('button', { class: 'btn btn--sm btn--plain', type: 'button', onclick: () => (date.value ? setPlan(r, date.value, slot.value, after) : toast('Önce günü seçin.', 'error')) }, r.plan_date ? 'Planı güncelle' : 'Plana ekle');
+    const remove = r.plan_date ? h('button', { class: 'btn btn--sm btn--plain', type: 'button', onclick: () => setPlan(r, null, null, after) }, 'Plandan çıkar') : null;
+    return h('div', { class: 'plan-box' },
+      h('p', { class: 'plan-box__title' }, r.plan_date ? `Planlandı: ${d(r.plan_date)}, ${slotShort(r.plan_slot).toLocaleLowerCase('tr')}` : 'Kurulum / servis günü'),
+      h('div', { class: 'plan-box__row' }, date, slot), h('div', { class: 'row-actions' }, remove, save));
+  }
+
+  async function renderPlan() {
+    const params = new URLSearchParams(location.hash.split('?')[1] || '');
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(params.get('tarih') || '') ? params.get('tarih') : todayTR();
+    const data = await api('GET', `/plan?tarih=${date}`);
+    const go = (iso) => { location.hash = `plan?tarih=${iso}`; };
+    const dateIn = h('input', { type: 'date', value: date, 'aria-label': 'Gün seçin' });
+    dateIn.addEventListener('change', () => { if (dateIn.value) go(dateIn.value); });
+    const nav = h('div', { class: 'plan-nav no-print' },
+      h('button', { class: 'btn btn--sm btn--plain', type: 'button', onclick: () => go(addDays(date, -1)) }, '‹ Önceki gün'),
+      dateIn,
+      h('button', { class: 'btn btn--sm btn--plain', type: 'button', onclick: () => go(addDays(date, 1)) }, 'Sonraki gün ›'),
+      date !== todayTR() ? h('button', { class: 'btn btn--sm btn--plain', type: 'button', onclick: () => go(todayTR()) }, 'Bugün') : null);
+    const printBtn = h('button', { class: 'btn btn--primary', type: 'button', onclick: () => window.print() }, 'Yazdır');
+    view.replaceChildren(
+      head('Kurulum ve servis planı', 'Ekibin gün içinde gideceği adresler. Talepler ekranından ya da aşağıdaki listeden güne ekleyin.', printBtn),
+      nav,
+      h('p', { class: 'plan-date' }, dLong(date)));
+
+    const byBranch = {};
+    data.planli.forEach((r) => { (byBranch[r.branch] = byBranch[r.branch] || []).push(r); });
+    const reload = () => renderPlan();
+    if (!data.planli.length) {
+      view.append(h('div', { class: 'panel empty-state' }, h('strong', {}, 'Bu güne planlanmış iş yok'), 'Aşağıdaki bekleyen taleplerden ekleyebilirsiniz.'));
+    }
+    me.sabitler.subeler.filter((b) => byBranch[b.slug]).forEach((b) => {
+      const rows = byBranch[b.slug];
+      view.append(h('section', { class: 'panel plan-day' },
+        h('h2', {}, `${b.ad} şubesi`, h('span', { class: 'muted' }, ` · ${rows.length} iş`)),
+        h('table', { class: 'data plan-table' },
+          h('thead', {}, h('tr', {}, ['Saat', 'Müşteri', 'Adres', 'İş', 'Not', ''].map((x, i) => h('th', { class: i === 5 ? 'no-print' : null }, x)))),
+          h('tbody', {}, rows.map((r) => h('tr', {},
+            h('td', { class: 'num' }, h('strong', {}, slotShort(r.plan_slot)), h('div', { class: 'cell-sub' }, slotRange(r.plan_slot))),
+            h('td', {}, h('div', { class: 'cell-title' }, r.name), h('a', { href: `tel:${r.phone}` }, phoneFmt(r.phone))),
+            h('td', { class: 'plan-addr' }, r.address || h('span', { class: 'muted' }, 'Adres yok, arayıp sorun')),
+            h('td', {}, jobText(r)),
+            h('td', {}, r.staff_note || ''),
+            h('td', { class: 'no-print' }, h('button', { class: 'btn btn--sm btn--plain', type: 'button', onclick: () => setPlan(r, null, null, reload) }, 'Çıkar'))))))));
+    });
+
+    const waiting = h('section', { class: 'panel no-print' },
+      h('h2', {}, 'Planlanmayı bekleyen kurulum ve servis talepleri'),
+      data.bekleyen.length ? null : h('p', { class: 'muted' }, 'Bekleyen kurulum ya da servis talebi yok.'));
+    if (data.bekleyen.length) {
+      waiting.append(h('table', { class: 'data' }, h('tbody', {}, data.bekleyen.map((r) => {
+        const slot = slotSelect('sabah');
+        const wanted = r.preferred_date === date;
+        return h('tr', { class: wanted ? 'is-wanted' : null },
+          h('td', {}, h('div', { class: 'cell-title' }, r.name), h('div', { class: 'cell-sub' }, `${me.sabitler.talepTurleri[r.type]}, ${branchName(r.branch)}`)),
+          h('td', {}, r.preferred_date ? h('span', {}, `İstenen gün: ${d(r.preferred_date)}`, wanted ? h('strong', {}, ' (bu gün)') : null) : h('span', { class: 'muted' }, 'Gün belirtmemiş')),
+          h('td', { class: 'plan-addr' }, r.address || ''),
+          h('td', {}, h('div', { class: 'row-actions' }, slot, h('button', { class: 'btn btn--sm btn--dark', type: 'button', onclick: () => setPlan(r, date, slot.value, reload) }, 'Bu güne ekle'))));
+      }))));
+    }
+    view.append(waiting);
+  }
+
+  /* ---------- Instagram görseli ---------- */
+  const loadImg = (src) => new Promise((resolve, reject) => { const i = new Image(); i.onload = () => resolve(i); i.onerror = () => reject(new Error('Görsel yüklenemedi.')); i.src = src; });
+  function roundRectPath(ctx, x, y, w, hgt, r) { ctx.beginPath(); ctx.roundRect(x, y, w, hgt, r); }
+  function wrapLines(ctx, text, maxW, maxLines) {
+    const words = String(text).split(/\s+/); const lines = []; let cur = '';
+    for (const w of words) {
+      const test = cur ? `${cur} ${w}` : w;
+      if (ctx.measureText(test).width > maxW && cur) { lines.push(cur); cur = w; } else cur = test;
+    }
+    if (cur) lines.push(cur);
+    if (lines.length > maxLines) {
+      const kept = lines.slice(0, maxLines);
+      let last = kept[maxLines - 1];
+      while (last.length > 1 && ctx.measureText(`${last}…`).width > maxW) last = last.slice(0, -1);
+      kept[maxLines - 1] = `${last.trim()}…`;
+      return kept;
+    }
+    return lines;
+  }
+
+  async function drawSocial(canvas, c, story) {
+    const W = 1080; const H = story ? 1920 : 1350; const M = 72;
+    canvas.width = W; canvas.height = H;
+    await Promise.all(['400 40px', '500 40px', '600 80px'].map((f) => document.fonts.load(`${f} "Instrument Sans"`)));
+    const ctx = canvas.getContext('2d');
+    const F = (w, px) => `${w} ${px}px "Instrument Sans", system-ui, sans-serif`;
+    const INK = '#111214'; const GREY = '#565B62';
+    ctx.fillStyle = '#F6F6F5'; ctx.fillRect(0, 0, W, H);
+
+    const logo = await loadImg('/images/logo.png');
+    const lw = 220; const lh = lw * logo.naturalHeight / logo.naturalWidth;
+    ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(logo, M, M, lw, lh); ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = GREY; ctx.font = F(500, 30); ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    ctx.fillText('eltasmagazalari.com.tr', W - M, M + lh / 2);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+
+    // Ürün görseli: yüklenen ürün fotoğrafı beyaz zeminde kırpılmadan, diğerleri kutuyu doldurarak
+    const top = M + lh + 36; const boxW = W - 2 * M; const boxH = story ? 1010 : 560;
+    const upload = c.image_path && c.image_path.startsWith('/uploads/');
+    const img = await loadImg(c.image_path || me.sabitler.kategoriGorselleri[c.category]);
+    ctx.save(); roundRectPath(ctx, M, top, boxW, boxH, 18); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.clip();
+    const s = upload ? Math.min(boxW * 0.84 / img.naturalWidth, boxH * 0.84 / img.naturalHeight) : Math.max(boxW / img.naturalWidth, boxH / img.naturalHeight);
+    const iw = img.naturalWidth * s; const ih = img.naturalHeight * s;
+    if (upload) ctx.globalCompositeOperation = 'multiply';
+    ctx.drawImage(img, M + (boxW - iw) / 2, top + (boxH - ih) / 2, iw, ih);
+    ctx.restore();
+
+    const off = c.old_price && c.old_price > c.new_price ? Math.round((1 - c.new_price / c.old_price) * 100) : 0;
+    if (off >= 5) {
+      ctx.font = F(600, 40); const label = `%${off} indirim`; const tw = ctx.measureText(label).width;
+      ctx.fillStyle = '#D7191F'; roundRectPath(ctx, M + 28, top + 28, tw + 48, 72, 10); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.textBaseline = 'middle'; ctx.fillText(label, M + 52, top + 64); ctx.textBaseline = 'alphabetic';
+    }
+
+    let y = top + boxH + (story ? 96 : 66);
+    ctx.fillStyle = GREY; ctx.font = F(500, 34); ctx.fillText(c.brand, M, y);
+    ctx.fillStyle = INK; ctx.font = F(600, story ? 72 : 60); ctx.letterSpacing = '-1.5px';
+    const lineH = story ? 80 : 68;
+    wrapLines(ctx, c.title, boxW, 2).forEach((line) => { y += lineH; ctx.fillText(line, M, y); });
+    y += story ? 150 : 118;
+    ctx.font = F(650, story ? 132 : 112); ctx.letterSpacing = '-3px';
+    const price = tl(c.new_price); ctx.fillText(price, M, y);
+    const pw = ctx.measureText(price).width; ctx.letterSpacing = '0px';
+    if (c.old_price) {
+      ctx.font = F(400, 44); ctx.fillStyle = '#8D9197'; const old = tl(c.old_price); const ow = ctx.measureText(old).width;
+      const ox = M + pw + 32; const oy = y - 10; ctx.fillText(old, ox, oy);
+      ctx.fillRect(ox, oy - 15, ow, 3);
+    }
+    const rates = me.sabitler.taksitOranlari || {};
+    const months = c.installment_months;
+    if (months) {
+      const monthly = rates[months] != null ? Math.ceil((c.new_price * (1 + Number(rates[months]) / 100)) / months / 100) * 100 : null;
+      y += story ? 84 : 66; ctx.fillStyle = INK; ctx.font = F(500, 40);
+      ctx.fillText(monthly ? `Senetle ${months} × ${tl(monthly)}` : `Senetle ${months} ay taksit`, M, y);
+    }
+
+    const fy = H - M;
+    ctx.fillStyle = '#CDCDC9'; ctx.fillRect(M, fy - 58, boxW, 2);
+    const where = !c.branches.length || c.branches.length === me.sabitler.subeler.length ? 'Tüm şubelerde' : `${c.branches.map(branchName).join(', ')} şubelerinde`;
+    ctx.fillStyle = GREY; ctx.font = F(500, 30); ctx.fillText(`Son gün ${d(c.ends_on)}`, M, fy);
+    ctx.textAlign = 'right'; ctx.fillStyle = INK; ctx.font = F(600, 30); ctx.fillText(where, W - M, fy); ctx.textAlign = 'left';
+  }
+
+  function openSocial(c) {
+    const dlg = $('#gorsel-diyalog');
+    let story = false;
+    const canvas = h('canvas', { class: 'social__canvas', width: 1080, height: 1350, role: 'img', 'aria-label': `${c.title} kampanya görseli önizlemesi` });
+    const fmtBtns = [['Gönderi (4:5)', false], ['Hikâye (9:16)', true]].map(([label, val]) =>
+      h('button', { class: 'chip', type: 'button', 'aria-pressed': String(val === story), onclick: async () => { story = val; fmtBtns.forEach((b, i) => b.setAttribute('aria-pressed', String(i === (story ? 1 : 0)))); await redraw(); } }, label));
+    const slug = c.title.toLocaleLowerCase('tr').replace(/ı/g, 'i').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+    const download = h('button', { class: 'btn btn--primary', type: 'button' }, 'PNG olarak indir');
+    download.addEventListener('click', () => canvas.toBlob((blob) => {
+      const url = URL.createObjectURL(blob);
+      const a = h('a', { href: url, download: `eltas-${slug}-${story ? 'hikaye' : 'gonderi'}.png` });
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    }, 'image/png'));
+    const redraw = async () => { try { await drawSocial(canvas, c, story); } catch (e) { toast(e.message, 'error'); } };
+    dlg.replaceChildren(h('div', { class: 'social' },
+      h('h2', { id: 'gorsel-diyalog-baslik' }, 'Instagram görseli'),
+      h('p', { class: 'muted' }, 'Kampanyanın fiyatı, indirimi ve son günüyle hazır görsel. İndirip Instagram\'a yükleyin.'),
+      h('div', { class: 'tabs', role: 'group', 'aria-label': 'Görsel biçimi' }, fmtBtns),
+      h('div', { class: 'social__stage' }, canvas),
+      h('div', { class: 'dlg__actions' }, h('button', { class: 'btn btn--plain', type: 'button', onclick: () => dlg.close() }, 'Kapat'), download)));
+    dlg.showModal();
+    redraw();
+  }
+
   /* ---------- Talepler ---------- */
   async function renderRequests() {
     const params = new URLSearchParams(location.hash.split('?')[1] || '');
@@ -276,9 +470,10 @@
         h('div', {},
           h('div', { class: 'req__head' }, h('span', { class: 'req__name' }, r.name), h('a', { class: 'req__phone', href: `tel:${r.phone}` }, r.phone.replace(/^\+90(\d{3})(\d{3})(\d{2})(\d{2})$/, '0$1 $2 $3 $4')), h('a', { href: wa, target: '_blank', rel: 'noopener' }, 'WhatsApp'), h('span', { class: `pill pill--${r.status}` }, me.sabitler.talepDurumlari[r.status])),
           h('p', { class: 'req__meta' }, `${me.sabitler.talepTurleri[r.type]}, ${branchName(r.branch)} şubesi, ${dt(r.created_at)}`, r.preferred_date ? `. Tercih edilen gün: ${d(r.preferred_date)}` : ''),
+          r.address ? h('p', { class: 'req__addr' }, h('strong', {}, 'Adres: '), r.address) : null,
           r.message ? h('p', { class: 'req__msg' }, r.message) : null,
           r.items.length ? h('ul', { class: 'req__items', 'aria-label': 'Çeyiz listesi' }, r.items.map((i) => h('li', {}, i))) : null),
-        h('div', { class: 'req__side' }, sel, note, save)));
+        h('div', { class: 'req__side' }, sel, note, save, PLANNABLE.includes(r.type) ? planControls(r, renderRequests) : null)));
     });
   }
 
@@ -286,7 +481,7 @@
   async function renderBranches() {
     const list = await api('GET', '/subeler');
     const days = ['', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
-    view.replaceChildren(head('Şubeler ve saatler', 'Sitedeki "şu an açık" bilgisi bu saatlere göre hesaplanır. Bayram ve özel günlerde not ekleyin.'));
+    view.replaceChildren(head('Şubeler ve saatler', 'Sitedeki "şu an açık" bilgisi bu saatlere göre hesaplanır. Bayram ve özel günlerde not ekleyin. Her şube kendi bildirim e-postasını alabilir.'));
     list.filter((b) => isAdmin() || !me.sube || b.slug === me.sube).forEach((b) => {
       const rows = [1, 2, 3, 4, 5, 6, 7].map((day) => {
         const hrs = b.hours[day];
@@ -298,15 +493,23 @@
       });
       const phone = h('input', { name: 'telefon', value: b.phone.replace(/^\+90/, '0'), inputmode: 'tel' });
       const note = h('input', { name: 'not', value: b.note, maxlength: 120, placeholder: 'Ör. Bayramın 1. günü kapalıyız' });
+      const mail = h('input', { name: 'bildirimEposta', value: b.notify_email || '', type: 'text', inputmode: 'email', autocomplete: 'off', placeholder: 'ornek@eltasmagazalari.com.tr' });
+      const testBtn = h('button', { class: 'btn btn--plain', type: 'button' }, 'Deneme e-postası gönder');
+      testBtn.addEventListener('click', async () => {
+        testBtn.disabled = true;
+        try { const r = await api('POST', `/subeler/${b.slug}/bildirim-deneme`); toast(`Deneme e-postası gönderildi: ${r.alici.join(', ')}`); } catch (err) { toast(err.message, 'error'); } finally { testBtn.disabled = false; }
+      });
       const form = h('form', { class: 'panel', novalidate: true },
         h('h2', {}, b.name), h('p', { class: 'muted' }, b.address),
         h('div', { class: 'hours' }, rows.map((r) => r.el)),
         h('div', { class: 'row2' }, h('label', { class: 'field' }, h('span', { class: 'field__label' }, 'Şube telefonu'), phone), h('label', { class: 'field' }, h('span', { class: 'field__label' }, 'Sitede görünecek not'), note)),
-        h('div', { class: 'dlg__actions' }, h('button', { class: 'btn btn--primary', type: 'submit' }, 'Saatleri kaydet')));
+        h('label', { class: 'field' }, h('span', { class: 'field__label' }, 'Yeni talep bildirimi gidecek e-posta'), mail,
+          h('span', { class: 'hint' }, me.sabitler.bildirim.eposta ? 'Formdan bu şubeye talep gelince bu adrese e-posta gider. En fazla 3 adres, virgülle ayırın. Kaydettikten sonra deneyin.' : 'E-posta sunucusu (SMTP) henüz ayarlı değil: adres kaydedilir ama e-posta gitmez. Kurulum rehberindeki SMTP ayarlarına bakın.')),
+        h('div', { class: 'dlg__actions' }, testBtn, h('button', { class: 'btn btn--primary', type: 'submit' }, 'Kaydet')));
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const saatler = {}; rows.forEach((r) => { saatler[r.day] = r.on.checked ? [r.open.value, r.close.value] : null; });
-        try { await api('PUT', `/subeler/${b.slug}`, { saatler, telefon: phone.value, not: note.value }); toast(`${b.name} şubesi kaydedildi.`); } catch (err) { fieldError(form, err); }
+        try { await api('PUT', `/subeler/${b.slug}`, { saatler, telefon: phone.value, not: note.value, bildirimEposta: mail.value }); toast(`${b.name} şubesi kaydedildi.`); } catch (err) { fieldError(form, err); }
       });
       view.append(form);
     });

@@ -109,6 +109,17 @@ CREATE INDEX IF NOT EXISTS idx_requests_status ON requests(status, created_at);
 CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_log(created_at);
 `);
 
+// Sonradan eklenen sütunlar: eski veritabanları da kendiliğinden güncellenir.
+function addColumn(table, column, definition) {
+  const cols = db.prepare(`PRAGMA table_info(${table})`).all().map((c) => c.name);
+  if (!cols.includes(column)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+}
+addColumn('requests', 'address', "TEXT NOT NULL DEFAULT ''");
+addColumn('requests', 'plan_date', 'TEXT');   // kurulum/servis için planlanan gün (YYYY-MM-DD)
+addColumn('requests', 'plan_slot', 'TEXT');   // sabah | ogle | aksam
+addColumn('branches', 'notify_email', "TEXT NOT NULL DEFAULT ''"); // yeni talep bildirimi
+db.exec('CREATE INDEX IF NOT EXISTS idx_requests_plan ON requests(plan_date)');
+
 // Şubeler: mevcut siteden alınan gerçek bilgiler. Saatler: [açılış, kapanış] ya da null (kapalı).
 // Gün anahtarları: 1=Pazartesi ... 7=Pazar
 const MAIN_PHONE = '+905462282345';

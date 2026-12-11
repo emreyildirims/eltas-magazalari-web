@@ -11,7 +11,10 @@ Mevcut statik sitenin yerine önerilen yeni sürüm: yönetilebilir kampanyalar,
 - **Kategori sekmeleri ve kampanya ızgarası:** Sekmeler (her birinde kampanya sayısıyla) ve şube seçimi birlikte çalışır. Kartta indirim oranı, fiyat, senetle aylık tutar ve son gün yer alır.
 - **Kampanyalar panelden gelir:** Başlangıç ve bitiş tarihine göre sitede kendiliğinden görünür ve kalkar. Kampanyalar sunucuda HTML olarak basıldığı için Google'da da görünür.
 - **Şu an açık mı?** Her şube için Türkiye saatine göre canlı "açık / kapalı, yarın 09:00'da açılıyor" bilgisi. Beş Google Maps iframe'i yerine tek tıkla yol tarifi, böylece sayfa çok daha hızlı açılır.
-- **Randevu, servis, teklif ve çeyiz listesi formu:** Talep seçilen şubeye düşer. Çeyiz listesinde müşteri ürünleri işaretler, mağaza tek seferde toplu fiyat verir.
+- **Randevu, servis, teklif ve çeyiz listesi formu:** Talep seçilen şubeye düşer ve şubeye e-postayla bildirilir. Kurulum ve servis için adres alınır. Çeyiz listesinde müşteri ürünleri işaretler, mağaza tek seferde toplu fiyat verir.
+- **Şube sayfaları** (`/subeler/bozuyuk` gibi): adres, canlı açık/kapalı bilgisi, haftalık saatler, yol tarifi, o mağazadaki kampanyalar. Google için mağaza bilgisi (schema.org) içerir.
+- **Blog ve kullanım videoları** (`/blog`), **Hakkımızda** ve **sık sorulan sorular**: eski sitedeki içerik yeni tasarıma taşındı.
+- **Eski adresler korunur:** `sube-bozuyuk.html`, `blog.html` gibi eski bağlantılar 301 ile yeni sayfalara yönlenir. `sitemap.xml` kendiliğinden üretilir.
 - **Duyuru bandı:** Bayram saatleri gibi kısa haberler için panelden açılıp kapatılır.
 - **Çeyiz bölümü (üç adımda liste), hizmetler (kurulum, mağazalar, servis) ve müşteri yorumları.** Hizmet bağlantıları formu doğru talep türüyle açar.
 - KVKK onay kutusu ve aydınlatma metni taslağı (hukukçuya onaylatılmalı). Fontlar Google'a gitmeden siteden sunulur.
@@ -20,6 +23,9 @@ Mevcut statik sitenin yerine önerilen yeni sürüm: yönetilebilir kampanyalar,
 - Genel bakış: bekleyen talepler, yayındaki kampanyalar, 7 gün içinde bitecek kampanyalar, şube ve tür bazında talep dağılımı.
 - Kampanya ekleme ve düzenleme, **sitede nasıl görüneceğini canlı gösteren önizlemeyle**. Taslak, yayın, vitrin ve şube seçimi, görsel yükleme.
 - Talep kutusu: durum (yeni, arandı, tamamlandı, iptal), personel notu, tek tıkla arama ve WhatsApp, Excel için CSV dışa aktarma.
+- **Kurulum planı:** Kurulum ve servis taleplerini güne ve saat aralığına (sabah, öğle, akşam) yerleştirme. Gün gün, şube şube adres listesi; ekip için yazdırılabilir.
+- **Instagram görseli:** Her kampanyadan tek tıkla gönderi (4:5) ve hikâye (9:16) boyutunda hazır PNG: ürün görseli, indirim, fiyat, senetle aylık tutar, son gün.
+- **Yeni talep e-postası:** Her şubeye ayrı bildirim adresi ve deneme düğmesi.
 - Şube çalışma saatleri, telefon ve not düzenleme.
 - Kullanıcılar: yönetici ve şube personeli. Şube personeli yalnızca kendi şubesinin taleplerini ve kampanyalarını görür.
 - İşlem kaydı: kim, ne zaman, ne yaptı.
@@ -90,17 +96,12 @@ npm start
 
 > Oturum çerezi `Secure` olduğu için panel yalnızca HTTPS'te veya `localhost`'ta çalışır. Bu bilinçli bir tercih.
 
-## Yayına alma notları
+## Yayına alma
 
-- Bir VPS'te (ör. Hetzner veya DigitalOcean) Node'u `systemd` ya da `pm2` ile çalıştırın. Önüne Caddy veya Nginx koyun; Caddy HTTPS sertifikasını kendisi alır.
-- Ters vekil arkasında gerçek IP için `TRUST_PROXY=1`, ayrıca `NODE_ENV=production` ayarlayın.
-- `ELTAS_IP_SALT` için sabit, rastgele bir değer verin.
-- `data/eltas.db` ve `uploads/` klasörlerini her gece yedekleyin.
-- Panel adresini ayrıca Cloudflare Access veya IP kısıtıyla da sarmak isteğe bağlı ikinci bir katmandır.
+Adım adım rehber: [docs/YAYINA-ALMA.md](docs/YAYINA-ALMA.md). Rehberde şunlar var: bugünkü Güzel Hosting kurulumu, Linux sunucu seçeneği, e-postayı bozmadan DNS geçişi, eski adreslerin yönlendirmesi ve e-posta bildirimi ayarları. Ayar şablonu: [`.env.ornek`](.env.ornek).
 
 ## Sırada ne olabilir?
 
-- Eski sayfaların (blog, kılavuzlar, şube sayfaları) bu tasarıma taşınması.
-- Yeni talep gelince şube telefonuna SMS veya WhatsApp bildirimi.
-- Kurulum ekibi için günlük teslimat ve kurulum listesi.
-- Kampanya için Instagram'a hazır görsel üretimi (kart tasarımından).
+- Yeni talepte şubeye SMS bildirimi (Netgsm, İleti Merkezi gibi bir firmayla hesap açılınca).
+- Gerçek mağaza ve ürün fotoğrafları; şube sayfalarına mağaza içi fotoğraf.
+- Kurulum ekibine plan bağlantısını telefondan açabilecekleri salt okunur bir görünüm.

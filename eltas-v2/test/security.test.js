@@ -169,3 +169,89 @@ test('güvenlik başlıkları gönderiliyor', async () => {
   assert.equal(r.headers.get('x-content-type-options'), 'nosniff');
   assert.equal(r.headers.get('x-powered-by'), null);
 });
+
+/* ---------- Taşınan sayfalar, bildirim ve kurulum planı ---------- */
+const notify = require('../src/notify');
+
+test('eski adresler kalıcı olarak yeni sayfalara yönlenir; yeni sayfalar ve site haritası çalışır', async () => {
+  const get = (u) => fetch(base + u, { redirect: 'manual' });
+  const pairs = { '/sube-bozuyuk.html': '/subeler/bozuyuk', '/index.html': '/', '/blog.html': '/blog', '/gizlilik.html': '/kvkk.html', '/iletisim.html': '/#talep' };
+  for (const [from, to] of Object.entries(pairs)) {
+    const r = await get(from);
+    assert.equal(r.status, 301, from);
+    assert.equal(new URL(r.headers.get('location'), base).pathname + new URL(r.headers.get('location'), base).hash, to);
+  }
+  assert.equal((await get('/sube-olmayan.html')).status, 404);
+  const branch = await (await get('/subeler/bozuyuk')).text();
+  assert.match(branch, /<h1 class="page-head__title">Eltaş Bozüyük<\/h1>/);
+  assert.match(branch, /"@type":"HomeGoodsStore"/);
+  const missing = await get('/blog/olmayan-yazi');
+  assert.equal(missing.status, 404);
+  assert.match(await missing.text(), /noindex/);
+  const map = await (await get('/sitemap.xml')).text();
+  assert.match(map, /\/subeler\/sogut<\/loc>/);
+  assert.match(map, /\/blog\/buzdolabi-alirken-dikkat-edilmesi-gerekenler<\/loc>/);
+  assert.match(await (await get('/robots.txt')).text(), /Sitemap: .*\/sitemap\.xml/);
+});
+
+test('şube bildirim e-postası herkese açık API\'de görünmez ve doğrulanır', async () => {
+  db.prepare("UPDATE branches SET notify_email = 'gizli@ornek.com' WHERE slug = 'merkez'").run();
+  const pub = await (await fetch(base + '/api/subeler')).text();
+  assert.ok(!pub.includes('gizli@ornek.com'));
+  const { cookie, csrf } = await login('patron', 'dogru-parola-123!');
+  const hdr = { Cookie: cookie, 'X-CSRF-Token': csrf };
+  const body = (mail) => ({ saatler: { 1: ['09:00', '19:00'] }, telefon: '0546 228 23 45', not: '', bildirimEposta: mail });
+  const bad = await json('PUT', '/yonetim/api/subeler/sogut', body('a@b.com, kotu-adres'), hdr);
+  assert.equal(bad.status, 400);
+  assert.equal((await bad.json()).field, 'bildirimEposta');
+  const tooMany = await json('PUT', '/yonetim/api/subeler/sogut', body('a@b.com, c@d.com, e@f.com, g@h.com'), hdr);
+  assert.equal(tooMany.status, 400);
+  const ok = await json('PUT', '/yonetim/api/subeler/sogut', body('Sogut@Eltas.com.tr; ikinci@eltas.com.tr'), hdr);
+  assert.equal(ok.status, 200);
+  assert.deepEqual(notify.recipientsFor('sogut'), ['sogut@eltas.com.tr', 'ikinci@eltas.com.tr']);
+});
+
+test('yeni talep şubeye e-postayla bildirilir; konu satırına müşteri metni girmez; e-posta hatası talebi bozmaz', async () => {
+  const sent = [];
+  notify.setSender(async (mail) => { sent.push(mail); });
+  const res = await json('POST', '/api/talep', { tur: 'kurulum', ad: 'Konu\r\nBcc: x@y.z', telefon: '0555 111 22 33', sube: 'sogut', adres: 'Kayhan Mh. 3. Sk. No:5', tarih: '2030-01-15', kvkk: true });
+  assert.equal(res.status, 201);
+  await new Promise((r) => setTimeout(r, 50));
+  assert.equal(sent.length, 1);
+  assert.deepEqual(sent[0].to, ['sogut@eltas.com.tr', 'ikinci@eltas.com.tr']);
+  assert.equal(sent[0].subject, 'Yeni talep: Kurulum randevusu (Söğüt)');
+  assert.match(sent[0].text, /Adres: Kayhan Mh\. 3\. Sk\. No:5/);
+  assert.match(sent[0].text, /Telefon: 0555 111 22 33/);
+  const row = db.prepare("SELECT address FROM requests WHERE phone = '+905551112233'").get();
+  assert.equal(row.address, 'Kayhan Mh. 3. Sk. No:5');
+
+  notify.setSender(async () => { throw new Error('SMTP kapalı'); });
+  const result = await notify.notifyNewRequest({ type: 'teklif', name: 'A', phone: '+905550000000', branch: 'sogut', items: [] });
+  assert.equal(result.sent, false);
+  notify.setSender(null);
+});
+
+test('kurulum planı: şube personeli yalnızca kendi şubesini planlar; teklif talebi plana girmez', async () => {
+  const now = Date.now();
+  const add = db.prepare("INSERT INTO requests (type, name, phone, branch, address, created_at, updated_at) VALUES (?, ?, '+905550001122', ?, ?, ?, ?)");
+  const merkezId = Number(add.run('kurulum', 'Merkez Müşteri', 'merkez', 'Adres 1', now, now).lastInsertRowid);
+  const bozId = Number(add.run('servis', 'Bozüyük Müşteri', 'bozuyuk', 'Adres 2', now, now).lastInsertRowid);
+  const teklifId = Number(add.run('teklif', 'Teklif Müşteri', 'bozuyuk', '', now, now).lastInsertRowid);
+
+  const { cookie, csrf } = await login('sube', 'sube-parola-789!!');
+  const hdr = { Cookie: cookie, 'X-CSRF-Token': csrf };
+  assert.equal((await json('PATCH', `/yonetim/api/talepler/${merkezId}/plan`, { tarih: '2030-02-01', saat: 'sabah' }, hdr)).status, 404, 'başka şubenin talebi görünmemeli');
+  assert.equal((await json('PATCH', `/yonetim/api/talepler/${teklifId}/plan`, { tarih: '2030-02-01', saat: 'sabah' }, hdr)).status, 400);
+  assert.equal((await json('PATCH', `/yonetim/api/talepler/${bozId}/plan`, { tarih: '2030-02-01', saat: 'gece' }, hdr)).status, 400);
+  assert.equal((await json('PATCH', `/yonetim/api/talepler/${bozId}/plan`, { tarih: '2030-02-01', saat: 'ogle' }, hdr)).status, 200);
+
+  const plan = await (await fetch(base + '/yonetim/api/plan?tarih=2030-02-01', { headers: { Cookie: cookie } })).json();
+  assert.deepEqual(plan.planli.map((r) => r.id), [bozId]);
+  assert.ok(plan.bekleyen.every((r) => r.branch === 'bozuyuk' && ['kurulum', 'servis'].includes(r.type)));
+
+  const admin = await login('patron', 'dogru-parola-123!');
+  const all = await (await fetch(base + '/yonetim/api/plan?tarih=2030-02-01', { headers: { Cookie: admin.cookie } })).json();
+  assert.ok(all.bekleyen.some((r) => r.id === merkezId));
+  assert.equal((await json('PATCH', `/yonetim/api/talepler/${bozId}/plan`, { tarih: null }, { Cookie: admin.cookie, 'X-CSRF-Token': admin.csrf })).status, 200);
+  assert.equal(db.prepare('SELECT plan_date FROM requests WHERE id = ?').get(bozId).plan_date, null);
+});

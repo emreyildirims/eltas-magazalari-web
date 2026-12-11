@@ -29,6 +29,9 @@ const REQUEST_TYPES = {
 
 const REQUEST_STATUSES = { yeni: 'Yeni', arandi: 'Arandı', tamamlandi: 'Tamamlandı', iptal: 'İptal' };
 
+// Kurulum ve servis planında gün içi zaman aralıkları
+const PLAN_SLOTS = { sabah: 'Sabah (09:00 – 12:00)', ogle: 'Öğle (12:00 – 15:00)', aksam: 'Akşam (15:00 – 19:00)' };
+
 const CEYIZ_ITEMS = [
   'Buzdolabı', 'Çamaşır makinesi', 'Bulaşık makinesi', 'Ankastre set', 'Televizyon', 'Süpürge',
   'Ütü', 'Kahve makinesi', 'Tost makinesi', 'Yemek takımı', 'Tencere seti', 'Çatal kaşık seti',
@@ -36,7 +39,7 @@ const CEYIZ_ITEMS = [
 ];
 
 function branches() {
-  return db.prepare('SELECT slug, name, address, maps_query, phone, hours, note FROM branches ORDER BY sort').all()
+  return db.prepare('SELECT slug, name, address, maps_query, phone, hours, note, notify_email FROM branches ORDER BY sort').all()
     .map((b) => ({ ...b, hours: JSON.parse(b.hours) }));
 }
 function branchSlugs() { return branches().map((b) => b.slug); }
@@ -61,4 +64,4 @@ function monthlyPayment(priceKurus, months, rates = installmentRates()) {
   return Math.ceil(total / months / 100) * 100; // tam liraya yuvarla
 }
 
-module.exports = { CATEGORIES, CATEGORY_IMAGES, REQUEST_TYPES, REQUEST_STATUSES, CEYIZ_ITEMS, branches, branchSlugs, liveCampaigns, rowToCampaign, installmentRates, monthlyPayment };
+module.exports = { CATEGORIES, CATEGORY_IMAGES, REQUEST_TYPES, REQUEST_STATUSES, PLAN_SLOTS, CEYIZ_ITEMS, branches, branchSlugs, liveCampaigns, rowToCampaign, installmentRates, monthlyPayment };

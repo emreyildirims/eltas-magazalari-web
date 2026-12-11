@@ -49,7 +49,8 @@
   }
 
   /* Şubeler: şu an açık mı? (Türkiye saati) */
-  const branches = $$('.store');
+  // Ana sayfadaki mağaza listesi ve şube sayfası: saatleri data-hours'ta taşıyan her öğe
+  const branches = $$('[data-hours]');
   if (branches.length) {
     const nowTR = () => {
       const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
@@ -66,6 +67,7 @@
         const today = hours[day];
         const status = $('.store__status', b);
         const todayEl = $('.store__today', b);
+        if (!status || !todayEl) return;
         todayEl.textContent = today ? `Bugün ${today[0]} – ${today[1]} arası açık` : 'Bugün kapalı';
         $$('tr', b).forEach((tr) => tr.classList.toggle('is-today', Number(tr.dataset.day) === day));
         if (today && time >= today[0] && time < today[1]) {
@@ -102,10 +104,22 @@
     };
     form.addEventListener('change', (e) => { if (e.target.name === 'tur') syncType(); });
     syncType();
-    $$('[data-talep-tur]').forEach((a) => a.addEventListener('click', () => {
-      const radio = $(`input[name="tur"][value="${a.dataset.talepTur}"]`, form);
+    const pickType = (type) => {
+      const radio = type && $(`input[name="tur"][value="${CSS.escape(type)}"]`, form);
       if (radio) { radio.checked = true; syncType(); }
+    };
+    // Bu sayfadaki "kurulum randevusu" gibi bağlantılar formu doğru konuyla açar, sayfayı yenilemez.
+    $$('[data-talep-tur]').forEach((a) => a.addEventListener('click', (e) => {
+      e.preventDefault();
+      pickType(a.dataset.talepTur);
+      $('#talep').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      history.replaceState(null, '', '#talep');
     }));
+    // Başka sayfadan gelen bağlantılar: /?tur=servis#talep, /?sube=bozuyuk#talep
+    const params = new URLSearchParams(location.search);
+    pickType(params.get('tur'));
+    const branchParam = params.get('sube');
+    if (branchParam && [...form.elements.sube.options].some((o) => o.value === branchParam)) form.elements.sube.value = branchParam;
     const dateIn = $('input[name="tarih"]', form);
     if (dateIn) dateIn.min = new Date().toISOString().slice(0, 10);
 
@@ -127,7 +141,7 @@
       const data = {
         tur: $('input[name="tur"]:checked', form).value,
         ad: form.elements.ad.value, telefon: form.elements.telefon.value, sube: form.elements.sube.value,
-        tarih: form.elements.tarih.value || null, mesaj: form.elements.mesaj.value,
+        tarih: form.elements.tarih.value || null, adres: form.elements.adres.value, mesaj: form.elements.mesaj.value,
         urunler: $$('input[name="urunler"]:checked', form).map((i) => i.value),
         kvkk: form.elements.kvkk.checked, website: form.elements.website.value,
       };

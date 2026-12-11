@@ -341,7 +341,7 @@
     drawRows();
     const tForm = h('form', { class: 'panel', novalidate: true },
       h('h2', {}, 'Senetli satış vade oranları'),
-      h('p', { class: 'muted' }, 'Sitedeki taksit hesaplayıcısı ve kampanya kartlarındaki aylık tutar bu oranlarla hesaplanır.' + (isAdmin() ? '' : ' Oranları yalnızca yönetici değiştirebilir.')),
+      h('p', { class: 'muted' }, 'Sitedeki kampanya kartlarında ve vitrinde görünen senetle aylık tutar bu oranlarla hesaplanır.' + (isAdmin() ? '' : ' Oranları yalnızca yönetici değiştirebilir.')),
       box,
       isAdmin() ? h('div', { class: 'dlg__actions' },
         h('button', { class: 'btn btn--plain', type: 'button', onclick: () => { rows.push({ m: '', r: '' }); drawRows(); } }, 'Vade ekle'),

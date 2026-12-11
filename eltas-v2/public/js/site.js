@@ -2,7 +2,6 @@
 (() => {
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-  const tl = (n) => new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 }).format(n) + ' ₺';
 
   /* Mobil menü */
   const menuBtn = $('.top__menu');
@@ -47,34 +46,6 @@
       const step = card ? card.getBoundingClientRect().width + 32 : 320;
       quotes.scrollBy({ left: step * Number(btn.dataset.scroll), behavior: 'smooth' });
     }));
-  }
-
-  /* Taksit hesaplayıcı */
-  const calc = $('#taksit-formu');
-  if (calc) {
-    const rates = JSON.parse(calc.dataset.oranlar || '{}');
-    const priceIn = $('#taksit-fiyat');
-    const outMonthly = $('#taksit-aylik');
-    const outDetail = $('#taksit-detay');
-    const parse = (s) => Number(String(s).replace(/\./g, '').replace(',', '.').replace(/[^\d.]/g, ''));
-    const update = () => {
-      const price = parse(priceIn.value);
-      const months = Number(($('input[name="ay"]:checked', calc) || {}).value);
-      if (!price || !months) { outMonthly.textContent = '—'; outDetail.textContent = 'Fiyatı yazın, vadeyi seçin.'; return; }
-      const rate = Number(rates[months] || 0);
-      const total = price * (1 + rate / 100);
-      const monthly = Math.ceil(total / months);
-      outMonthly.textContent = tl(monthly);
-      outDetail.textContent = `${months} ay boyunca. Toplam ${tl(monthly * months)}, ` + (rate > 0 ? `vade farkı %${String(rate).replace('.', ',')}.` : 'vade farksız.');
-    };
-    priceIn.addEventListener('input', () => {
-      const digits = priceIn.value.replace(/\D/g, '').slice(0, 8);
-      priceIn.value = digits ? new Intl.NumberFormat('tr-TR').format(Number(digits)) : '';
-      update();
-    });
-    calc.addEventListener('change', update);
-    calc.addEventListener('submit', (e) => e.preventDefault());
-    update();
   }
 
   /* Şubeler: şu an açık mı? (Türkiye saati) */

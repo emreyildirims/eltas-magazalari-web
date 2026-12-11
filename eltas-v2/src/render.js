@@ -145,8 +145,6 @@ function renderHome() {
   const typeRadios = Object.entries(REQUEST_TYPES).map(([k, v], i) =>
     `<label class="seg"><input type="radio" name="tur" value="${esc(k)}"${i === 0 ? ' checked' : ''}><span>${esc(v)}</span></label>`).join('');
   const ceyiz = CEYIZ_ITEMS.map((it) => `<label class="pick"><input type="checkbox" name="urunler" value="${esc(it)}"><span>${esc(it)}</span></label>`).join('');
-  const months = Object.keys(rates).map(Number).sort((a, b) => a - b);
-  const monthButtons = months.map((m, i) => `<label class="seg seg--num"><input type="radio" name="ay" value="${m}"${i === months.length - 1 ? ' checked' : ''}><span>${m} ay</span></label>`).join('');
 
   return template()
     .replace('<!--@DUYURU-->', announcement)
@@ -159,8 +157,6 @@ function renderHome() {
     .replace('<!--@SUBE_SECENEKLERI-->', branchOptions)
     .replace('<!--@TALEP_TURLERI-->', typeRadios)
     .replace('<!--@CEYIZ-->', ceyiz)
-    .replace('<!--@AYLAR-->', monthButtons)
-    .replace('@ORANLAR', esc(JSON.stringify(rates)))
     .replace('@YIL', String(new Date().getFullYear()));
 }
 

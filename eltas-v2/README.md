@@ -10,7 +10,6 @@ Mevcut statik sitenin yerine önerilen yeni sürüm: yönetilebilir kampanyalar,
 - **Haftanın kampanyası:** Panelde "vitrin" işaretlenen kampanya, sayfanın girişinde büyük ürün görseli, fiyat, eski fiyat ve senetle aylık tutarla gösterilir.
 - **Kategori sekmeleri ve kampanya ızgarası:** Sekmeler (her birinde kampanya sayısıyla) ve şube seçimi birlikte çalışır. Kartta indirim oranı, fiyat, senetle aylık tutar ve son gün yer alır.
 - **Kampanyalar panelden gelir:** Başlangıç ve bitiş tarihine göre sitede kendiliğinden görünür ve kalkar. Kampanyalar sunucuda HTML olarak basıldığı için Google'da da görünür.
-- **Senetle taksit hesaplayıcı:** Fiyat yazılır, vade seçilir, aylık tutar görünür. Vade oranlarını mağaza panelden girer. Kredi kartı istemeden satış Eltaş'ın en güçlü farkı.
 - **Şu an açık mı?** Her şube için Türkiye saatine göre canlı "açık / kapalı, yarın 09:00'da açılıyor" bilgisi. Beş Google Maps iframe'i yerine tek tıkla yol tarifi, böylece sayfa çok daha hızlı açılır.
 - **Randevu, servis, teklif ve çeyiz listesi formu:** Talep seçilen şubeye düşer. Çeyiz listesinde müşteri ürünleri işaretler, mağaza tek seferde toplu fiyat verir.
 - **Duyuru bandı:** Bayram saatleri gibi kısa haberler için panelden açılıp kapatılır.
@@ -30,7 +29,7 @@ Mevcut statik sitenin yerine önerilen yeni sürüm: yönetilebilir kampanyalar,
 Yön: Dyson, Bosch Home, Apple ve Coolblue gibi markaların sade, ürünü öne çıkaran perakende dili. Süs yok; düzeni ızgara, ince çizgiler ve büyük ürün görselleri kuruyor.
 
 - **Yazı:** Tek aile, Instrument Sans (değişken genişlik). Başlıklar biraz daraltılmış ve sıkı aralıklı, metin normal genişlikte. Font siteden sunulur, Google Fonts'a istek gitmez (SIL Open Font License, `public/fonts/instrument-sans-OFL.txt`).
-- **Renk:** Siyah, beyaz ve sıcak açık gri. Eltaş kırmızısı (`#D7191F`) yalnızca indirim oranında ve üstteki "Bize ulaşın" butonunda; ana butonlar siyah. Senetle taksit bölümü koyu zeminde, sayfanın tek koyu bölümü.
+- **Renk:** Siyah, beyaz ve sıcak açık gri. Eltaş kırmızısı (`#D7191F`) yalnızca indirim oranında ve üstteki "Bize ulaşın" butonunda; ana butonlar siyah.
 - **Biçim:** 6–8 px köşeler, gölge yerine 1 px çizgiler, kart yerine satır düzeni (mağazalar, iletişim bilgileri).
 - **Ürün görselleri:** Panelden yüklenen görseller beyaz fonlu ürün fotoğrafı (distribütör görseli) varsayılır; gri kutunun içinde kırpılmadan, boşluklu ve fona karışarak gösterilir. Diğer görseller kutuyu doldurur.
 - **Hareket:** Yalnızca sayfa açılırken giriş görseli ve metni yerine oturur. "Hareketi azalt" ayarı açık cihazlarda kapalıdır.
